@@ -36,3 +36,5 @@ vercel --prod        # Live-URL
 3. Framework Preset: **Other** (statisch) → Deploy
 
 Danach die URL auf dem iPhone öffnen → Teilen → „Zum Home-Bildschirm" für die volle App-Erfahrung.
+
+<!-- Auto-Deploy-Test 2026-07-09 12:19 -->
