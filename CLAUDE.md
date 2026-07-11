@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **SYNAPSE** – ein Zwei-Spieler-Reflex-Wortspiel fürs Smartphone. Kategorie + zufälliger Buchstabe erscheinen; wer zuerst ein passendes Wort ruft, tippt sich auf seiner Bildschirmseite einen Punkt. Sieg bei 10/20/30 Punkten.
 
-Reine **statische Single-File-App**: die gesamte App (HTML, CSS, JS, Icons als data-URIs) steckt in `index.html`. **Kein Build, keine Abhängigkeiten, kein Framework, kein Package-Manager.** Alle sonstigen Dateien sind Doku (`README.md`) oder Deploy-Metadaten (`.vercel/`, gitignored).
+Die **ausgelieferte App ist eine statische, self-contained `index.html`** (HTML, CSS, JS, Katalog, Icons als data-URIs) — **kein Build, keine Runtime-Abhängigkeiten, kein Framework, offline-/unterwegs-spielbar.**
+
+Der **Fragenkatalog wird jedoch vorab per lokalem Qwen (Ollama) generiert** — siehe `tools/generate-catalog.mjs`. Qwen ist ein reines Dev-/Generierungs-Tool, **keine Laufzeit-Abhängigkeit**: die generierten Kategorien + Lösungswörter werden fest in `index.html` eingebettet. Die App selbst ruft nie ein LLM auf.
 
 ## Befehle
 
@@ -14,12 +16,30 @@ Reine **statische Single-File-App**: die gesamte App (HTML, CSS, JS, Icons als d
 # Lokal testen (kein Build nötig)
 python3 -m http.server 8000    # → http://localhost:8000
 
-# Deploy: Auto-Deploy via Vercel bei jedem Push auf main (GitHub-Integration)
-git push                        # löst Production-Deploy aus
-vercel --prod                   # alternativ manuell (falls vercel-CLI genutzt)
+# Fragenkatalog per lokalem Qwen neu generieren (Ollama muss laufen: qwen3.6:35b-mlx)
+node tools/generate-catalog.mjs            # bestehende Kategorien + Qwen-Lösungen + ~25 neue je Sorte
+node tools/generate-catalog.mjs --gen 0    # nur Lösungen, keine neuen Kategorien
+node tools/generate-catalog.mjs --limit 3  # Schnelltest (nur 3 Klassiker)
+#   → schreibt tools/catalog.generated.js; danach den CATEGORIES-Block zwischen den
+#     /* CATALOG:START */ … /* CATALOG:END */-Markern in index.html damit ersetzen.
+#   Fortschritt wird in tools/.solutions-cache.json gecacht → Re-Run macht dort weiter.
+
+# Deploy primär: git push auf main → Vercel zieht automatisch (Auto-Deploy)
+git push
+
+# Deploy manuell/alternativ:
+vercel --prod --yes
 ```
 
-Es gibt **keine Tests, keinen Linter und keinen Build-Schritt.** Verifikation läuft ausschließlich durch Öffnen von `index.html` im Browser (bevorzugt mobile Viewport / iPhone Safari).
+Es gibt **keine Tests und keinen Linter.** Verifikation läuft durch Öffnen von `index.html` im Browser (bevorzugt mobile Viewport / iPhone Safari) bzw. der Live-URL. Die Spiel-Logik lässt sich im Browser gut programmatisch testen — `state`, `CATEGORIES` und alle Funktionen (`startGame`, `newRound`, `addPoint`, `renderSolve` …) sind im globalen Scope erreichbar.
+
+### Deployment-Fallstricke (hart erarbeitet)
+
+- **Vercel-Projekt** `synapse` (Scope/Team `robbinb`), verbunden mit dem **privaten** GitHub-Repo `robbin82/synapse` (Branch `main`). Lokale Verknüpfung liegt in `.vercel/project.json` (gitignored).
+- **Die aktuelle Live-URL NICHT annehmen** — Vercels Auto-Alias-Namen (`synapse-<wort>-<wort>.vercel.app`) sind nicht stabil. Immer über `vercel project ls` → Spalte „Latest Production URL" holen. (Stand 2026-07-10: `synapse-delta-two.vercel.app`; die frühere `synapse-silk-three` ist gelöscht → 404.)
+- **Live-Version prüfen:** Body der aktuellen Production-URL auf einen bekannten neuen `CATEGORIES`-Marker greppen; Response-Header `x-vercel-cache`/`age`/`last-modified` verraten, ob ein neuer Deploy angekommen ist.
+- Auto-Deploy kann **spürbar verzögert** sein, und Builds stehen zwischenzeitlich lange auf „building"/`UNKNOWN` — das ist **nicht** automatisch ein Fehler; erst über die echte Production-URL gegenchecken, bevor man auf einen „Stau" schließt oder Deployments löscht.
+- Bei manuellem `vercel --prod`: Ausgabe **nicht** durch `| tail` pipen (puffert bis zum Ende → wirkt fälschlich „hängend"); in eine Logdatei umleiten und lesen.
 
 ## Architektur (index.html)
 
@@ -27,13 +47,13 @@ Alles spielt sich in einer Datei ab; die drei Bereiche sind `<style>`, `<body>`-
 
 - **Screen-Modell**: Drei `<section class="screen">` (`#start`, `#game`, `#win`) plus ein `#overlay` (In-Game-Einstellungen). `show(name)` blendet per `.hidden`-Klasse genau einen Screen ein. Kein Routing.
 
-- **Zentraler `state`** (ein Objekt, Zeile ~451): `goal`, `timerOn`, `seconds`, `score1/2`, `round`, `phase`, `lastCat`, `awardedTo`. Es gibt **keinen reaktiven State** – jede Änderung wird per `sync*()`-Funktion manuell ins DOM geschrieben (`syncScores`, `syncTimerUI`, `syncSeg`).
+- **Zentraler `state`** (ein Objekt, im `<script>` direkt nach dem `CATEGORIES`/`LETTERS`-Block): `goal`, `timerOn`, `seconds`, `score1/2`, `round`, `phase`, `lastCat`, `awardedTo`, `curCat`, `curLetter`, `solved`. Es gibt **keinen reaktiven State** – jede Änderung wird per `sync*()`/`render*()`-Funktion manuell ins DOM geschrieben (`syncScores`, `syncTimerUI`, `syncSeg`, `renderSolve`). Drei Timer-Handles: `letterTimeout`, `autoTimeout` (Auto-Timer), `autoNextTimeout` (Auto-Weiter nach Punkt) — alle in `clearTimers()`.
 
-- **Rundenzyklus** (`newRound`): Kategorie erscheint sofort, der Buchstabe aber erst nach **2 s** (`setTimeout` → `letterTimeout`) als Spannungsaufbau. Bei aktivem Auto-Timer startet danach `startCountdown()` mit SVG-Ring und `autoTimeout` für die nächste Runde. Beim Verlassen jeder Runde **immer `clearTimers()`** aufrufen, um verwaiste Timeouts zu vermeiden.
+- **Rundenzyklus** (`newRound`): Kategorie erscheint sofort, der Buchstabe erst nach **2 s** (`letterTimeout`) als Spannungsaufbau. Bei aktivem Auto-Timer startet danach `startCountdown()` (SVG-Ring, `autoTimeout`). Beim Verlassen jeder Runde **immer `clearTimers()`**.
 
-- **Punktelogik (Kern-Invariante)**: `phase` durchläuft `idle → showing-cat → showing-letter → done`. `addPoint()` zählt nur, wenn `phase==="showing-letter"` **und** `awardedTo===null` – also **ein Punkt pro Frage**. `state.awardedTo` sperrt danach beide Säulen; der `−`-Button (`removePoint`) gibt genau diesen Punkt zur Korrektur wieder frei. `setStage(mode, winner)` spiegelt diese Zustände visuell auf die zwei `.pillar`-Säulen (`idle`/`waiting`/`open`/`scored`).
+- **Punktelogik (Kern-Invariante)**: `phase` durchläuft `idle → showing-cat → showing-letter → done`. `addPoint()` zählt nur, wenn `phase==="showing-letter"` **und** `awardedTo===null` – also **ein Punkt pro Frage**. `state.awardedTo` sperrt danach beide Säulen. Nach einem Punkt startet **automatisch** (falls kein Sieg) `autoNextTimeout` → nach 2 s die nächste Runde, ohne „Nächste Frage"-Klick. Der `−`-Button (`removePoint`) gibt den Punkt zur Korrektur frei **und bricht den Auto-Weiter-Timer ab**. `checkWin()` gibt `true/false` zurück (steuert, ob Auto-Weiter armiert wird).
 
-- **Spielinhalt**: `CATEGORIES` (~150 Strings, „Klassiker" + „witzig & sozial") und `LETTERS` (Pool ohne Q/X/Y). Neue Fragen → einfach Strings zum Array hinzufügen.
+- **Spielinhalt & Lösungs-Feature**: `CATEGORIES` ist ein **Objekt-Array** (kein String-Array mehr!), eingebettet zwischen `/* CATALOG:START */`…`/* CATALOG:END */`. Format: `{c:"eine Stadt", s:{A:"Aachen",…}}` — `s` = pro Buchstabe ein Lösungswort (nur „Klassiker"/objektiv lösbar); **fehlt `s`, ist es eine witzig/soziale Frage ohne Lösung**. `renderSolve()` zeigt den 💡-Lösungs-Button nur, wenn `state.curCat.s[state.curLetter]` existiert und die Runde offen ist (`awardedTo===null`); Klick auf `#solveBtn` setzt `state.solved` und blendet das Wort ein. `LETTERS` = Pool ohne Q/X/Y. **Den Katalog nicht von Hand editieren** — über `tools/generate-catalog.mjs` regenerieren (siehe Befehle).
 
 - **Einstellungen doppelt**: Segment-Buttons/Toggles existieren auf dem Start-Screen **und** im Overlay (IDs `…Live`). `bindSegment()` verdrahtet beide auf denselben `state`; Änderungen im Overlay müssen über `syncTimerUI`/`.goalNum` zurückgespiegelt werden.
 

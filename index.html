@@ -201,6 +201,14 @@
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
   .mini-toggle.on{border-color:var(--gold);color:var(--gold);background:rgba(255,207,74,.08);}
 
+  /* Lösung auf Knopfdruck */
+  .solve-btn{margin-top:4px;background:var(--surface);border:1px dashed var(--stroke-strong);color:var(--muted-2);
+    border-radius:20px;padding:9px 18px;font-size:13.5px;font-weight:700;cursor:pointer;letter-spacing:.2px;
+    transition:.15s var(--ease);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+  .solve-btn:active{transform:scale(.94);color:var(--text);border-color:var(--gold);}
+  .solve-answer{margin-top:6px;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--gold);
+    text-shadow:0 0 22px var(--gold-glow);animation:catSwap .35s var(--ease);}
+
   /* ==================== WIN ==================== */
   #win{align-items:center;justify-content:center;gap:22px;
     padding:calc(var(--st) + 20px) 22px calc(var(--sb) + 20px);text-align:center;}
@@ -308,6 +316,8 @@
         <div class="letter hidden" id="letter">A</div>
         <div class="dots hidden" id="dots"><span></span><span></span><span></span></div>
       </div>
+      <button class="solve-btn hidden" id="solveBtn">💡 Lösung</button>
+      <div class="solve-answer hidden" id="solveAnswer"></div>
     </div>
 
     <div class="controls">
@@ -371,239 +381,503 @@
    Nenn was!  —  Zwei-Spieler-Wortspiel
    ============================================================ */
 
+/* CATALOG:START — generiert via tools/generate-catalog.mjs (lokales Qwen), nicht von Hand editieren */
 const CATEGORIES = [
-  /* ---- Klassiker ---- */
-  "eine Stadt","ein Land","ein Fluss","ein Gebirge","eine Insel","eine Hauptstadt",
-  "ein Tier","ein Vogel","ein Fisch","ein Insekt","eine Hunderasse","ein Raubtier",
-  "ein Beruf","ein Beruf mit Uniform","ein Beruf im Krankenhaus","ein Handwerk",
-  "ein Vorname","ein Nachname","ein Mädchenname","ein Jungenname",
-  "etwas zu essen","ein Obst","ein Gemüse","ein Gewürz","eine Süßigkeit","ein Fast Food",
-  "ein Getränk","ein Getränk mit Alkohol","ein Heißgetränk","ein Cocktail",
-  "eine Pflanze","eine Blume","ein Baum","ein Kräutertee",
-  "eine Farbe","ein Körperteil","ein Organ","ein Knochen",
-  "eine Automarke","ein Verkehrsmittel","ein Flugzeugtyp","eine Fluggesellschaft",
-  "ein Film","eine Serie","ein Videospiel","ein Brettspiel","ein Kartenspiel",
-  "eine Band oder Musiker*in","ein Musikinstrument","ein Musik-Genre","ein Tanz",
-  "ein Sport","ein Ballsport","eine olympische Disziplin","ein Fußballverein",
-  "ein Möbelstück","etwas in der Küche","etwas im Bad","etwas im Schlafzimmer",
-  "ein Werkzeug","ein Küchengerät","ein elektrisches Gerät",
-  "eine Sprache","ein Land in Afrika","ein Land in Asien","ein US-Bundesstaat",
-  "eine berühmte Person","ein*e Politiker*in","ein*e Schauspieler*in","ein*e Erfinder*in",
-  "ein Kleidungsstück","ein Schuh","ein Accessoire","eine Modemarke",
-  "ein Spielzeug","ein Superheld","eine Comicfigur","eine Disney-Figur","eine Märchenfigur",
-  "etwas im Weltall","ein Planet","ein Sternbild","ein Element (Chemie)",
-  "eine App","eine Website","eine Social-Media-Plattform","eine Programmiersprache",
-  "ein Feiertag","ein Monat","ein Sternzeichen","ein Wochentag",
-  "eine Krankheit","ein Medikament","ein Vitamin","etwas beim Arzt",
-  "ein Wetterphänomen","eine Jahreszeit","etwas Kaltes","etwas Heißes",
-  "etwas Rundes","etwas Eckiges","etwas das fliegen kann","etwas das schwimmt",
-  "etwas Teures","etwas Billiges","etwas Schweres","etwas Zerbrechliches",
-  "etwas im Kühlschrank","etwas in deiner Tasche","etwas in der Schule","etwas im Büro",
-  "ein Laden oder Geschäft","ein Restaurant-Typ","eine Möbelhaus-Kette","eine Supermarkt-Kette",
-  "ein Getränkehersteller","eine Schokoladenmarke","eine Biermarke",
-
-  /* ---- Witzig & sozial ---- */
-  "ein Wort, das die Person neben dir beschreibt",
-  "ein Wort, das dich beschreibt",
-  "etwas, das du heute schon angefasst hast",
-  "etwas, das du heute schon gegessen hast",
-  "eine Ausrede, um zu spät zu kommen",
-  "eine Ausrede, um einen Termin abzusagen",
-  "etwas, das man niemals laut sagen sollte",
-  "einen peinlichen Spitznamen",
-  "etwas, das in einer WG immer fehlt",
-  "etwas, das du sofort kaufst mit 1 Mio €",
-  "einen Grund, warum du zu spät ins Bett gehst",
-  "etwas, das nervt, aber alle machen es",
-  "eine Lüge, die jeder schon mal gesagt hat",
-  "ein Talent, das völlig nutzlos ist",
-  "etwas, das besser schmeckt, als es sollte",
-  "einen Ort, an dem du gerade lieber wärst",
-  "etwas, das dir sofort gute Laune macht",
-  "eine App, die die Welt braucht",
-  "ein Wort, das cooler klingt, als es ist",
-  "etwas, das man auf einer einsamen Insel bräuchte",
-  "einen Film-Titel, den es geben müsste",
-  "etwas, das im Kühlschrank vergammelt",
-  "eine Regel, die du als Chef*in einführen würdest",
-  "einen schlechten Namen für ein Haustier",
-  "etwas, das immer verloren geht",
-  "etwas Typisches, das dein*e Sitznachbar*in macht",
-  "etwas, das man niemals teilen will",
-  "ein Hobby, das teurer ist, als es aussieht",
-  "etwas, das jeder besitzt, aber nie benutzt",
-  "einen guten Grund, das Handy wegzulegen",
-  "etwas, das man nur betrunken kauft",
-  "eine Superkraft, die eigentlich nervt",
-  "etwas, das nach 22 Uhr passiert",
-  "ein Wort, das deine Oma nicht kennt",
-  "etwas, das man googelt, aber nie zugibt",
-  "eine schlechte Idee, die trotzdem Spaß macht",
-  "etwas, das dich sofort müde macht",
-  "einen Grund, das Sofa nicht zu verlassen",
-  "etwas, das teurer geworden ist",
-  "eine Sache, die früher besser war",
-
-  /* ---- Klassiker: Geografie & Welt ---- */
-  "ein Land in Europa","ein Land in Südamerika","ein Land in Nordamerika",
-  "eine europäische Hauptstadt","eine deutsche Stadt","eine Millionenstadt",
-  "eine Stadt am Meer","ein Bundesland","ein Kontinent","ein Meer oder Ozean",
-  "ein See","eine Wüste","ein Vulkan","ein Wahrzeichen","ein Nationalpark",
-  "eine Währung","ein Urlaubsland","eine Insel im Mittelmeer","ein Fluss in Deutschland",
-  "ein Gebirge in Europa","eine Weltstadt","ein kaltes Land","ein Wintersport-Land",
-
-  /* ---- Klassiker: Natur & Tiere ---- */
-  "ein Meerestier","ein Reptil","eine Schlange","ein Nagetier","ein Zootier",
-  "ein Bauernhoftier","ein Waldtier","ein ausgestorbenes Tier","ein Dinosaurier",
-  "ein Fabelwesen","ein giftiges Tier","ein schnelles Tier","ein Amphibium",
-  "eine Katzenrasse","ein Haustier","ein Tier mit Streifen","ein Tier im Dschungel",
-  "ein Tier am Nordpol","ein Nachttier","eine Pilzart","ein Nadelbaum",
-  "ein Laubbaum","eine Zimmerpflanze","ein Heilkraut",
-
-  /* ---- Klassiker: Essen & Trinken ---- */
-  "eine Käsesorte","eine Wurstsorte","eine Brotsorte","eine Nudelsorte",
-  "eine Pizzasorte","ein Nachtisch","eine Kuchensorte","eine Eissorte",
-  "ein deutsches Gericht","ein Gericht aus dem Ausland","eine Suppe","ein Salat",
-  "eine Soße","eine Nuss","eine Beere","ein Milchprodukt","ein Frühstück",
-  "ein Snack fürs Kino","etwas, das man grillt","ein Fingerfood","eine Backzutat",
-  "ein Saft","eine Fastfood-Kette","ein Frühstücksgetränk","etwas mit Schokolade",
-  "eine Zutat auf der Pizza","ein Belag aufs Brot",
-
-  /* ---- Klassiker: Kultur & Medien ---- */
-  "ein Zeichentrickfilm","ein Kinderfilm","ein Horrorfilm","eine Netflix-Serie",
-  "ein*e Regisseur*in","eine Filmfigur","ein Filmbösewicht","ein Buch","ein*e Buchautor*in",
-  "eine Zeitschrift","ein*e YouTuber*in","ein Popsong","ein Weihnachtslied",
-  "ein Kinderlied","ein Ohrwurm","ein*e DJ","ein*e Rapper*in","eine deutsche Band",
-  "ein Orchester-Instrument","ein berühmtes Gemälde","ein*e Maler*in","ein Musical",
-  "eine Streaming-Serie","ein Zeichentrick-Held",
-
-  /* ---- Klassiker: Sport & Spiel ---- */
-  "ein Wintersport","ein Wassersport","ein Kampfsport","ein Sportgerät",
-  "ein*e Fußballspieler*in","ein*e Tennisspieler*in","ein*e Formel-1-Fahrer*in",
-  "ein olympischer Austragungsort","eine Sportmarke","ein Fußball-Nationalteam",
-  "ein Würfelspiel","ein Videospiel-Charakter","eine Spielkonsole",
-  "ein Spiel für den Kindergeburtstag","eine Sportart ohne Ball","ein Trikot-Sport",
-
-  /* ---- Klassiker: Alltag & Zuhause ---- */
-  "etwas im Wohnzimmer","etwas im Keller","etwas in der Garage","etwas im Garten",
-  "etwas auf dem Balkon","etwas im Auto","etwas im Werkzeugkasten",
-  "etwas im Kleiderschrank","etwas auf dem Schreibtisch","etwas an der Wand",
-  "etwas aus Holz","etwas aus Metall","etwas aus Glas","etwas aus Plastik",
-  "etwas aus Papier","etwas mit einem Knopf","etwas mit Rädern","etwas mit Bildschirm",
-  "ein Reinigungsmittel","ein Haushaltsgerät","ein Putzgerät","etwas zum Aufhängen",
-  "etwas, das man einstöpselt","ein Küchenutensil",
-
-  /* ---- Klassiker: Körper, Wissen & Schule ---- */
-  "ein Muskel","ein Sinnesorgan","etwas im Gesicht","eine Sportverletzung",
-  "ein Kosmetikprodukt","ein Schulfach","ein Metall","ein Edelstein","ein Gas",
-  "eine Erfindung","eine Maßeinheit","ein*e berühmte*r Wissenschaftler*in",
-  "eine geometrische Form","ein Weltraum-Objekt","etwas aus dem Chemieunterricht",
-
-  /* ---- Klassiker: Beruf, Reise & Marken ---- */
-  "ein gefährlicher Beruf","ein Traumberuf","ein Beruf im Zirkus","ein Beruf auf dem Bau",
-  "ein Beruf von früher","etwas am Flughafen","etwas am Bahnhof","ein Verkehrsschild",
-  "ein Schiffstyp","etwas, das man in den Koffer packt","eine Hotelkette","ein Souvenir",
-  "eine Tech-Firma","eine Handymarke","eine Kaffeemarke","eine Zahnpasta-Marke",
-  "ein Waschmittel","eine Luxusmarke","ein Streaming-Dienst","ein Automodell",
-  "eine Uhrenmarke","eine Spielzeugmarke","eine Sportschuh-Marke",
-
-  /* ---- Klassiker: Eigenschaften & Abstraktes ---- */
-  "etwas Weiches","etwas Hartes","etwas Klebriges","etwas Stinkendes","etwas Lautes",
-  "etwas Buntes","etwas Durchsichtiges","etwas, das leuchtet","etwas, das piept",
-  "etwas, das man aufblasen kann","etwas, das man falten kann","etwas Spitzes",
-  "etwas Winziges","etwas Riesiges","etwas Glattes","etwas Nasses","etwas Warmes zum Anziehen",
-  "ein Gefühl","ein Charakterzug","etwas, das man sammelt","ein Hobby",
-  "etwas, das man mieten kann","etwas, das man reparieren muss",
-
-  /* ---- Witzig & sozial (mehr) ---- */
-  "etwas, das du bereust",
-  "eine schlechte Angewohnheit",
-  "etwas, das dich sofort wütend macht",
-  "etwas, das total überbewertet wird",
-  "etwas, das völlig unterschätzt wird",
-  "einen Trend, den du nie verstanden hast",
-  "etwas, das du niemals essen würdest",
-  "ein Wort, das man ständig falsch schreibt",
-  "eine Sache, für die du eigentlich zu alt bist",
-  "etwas, das nur Kinder cool finden",
-  "einen Grund, eine Party früh zu verlassen",
-  "etwas, das du kannst, aber niemand glaubt es dir",
-  "eine Ausrede, um keinen Sport zu machen",
-  "ein Passwort, das viel zu viele benutzen",
-  "etwas, das immer kaputtgeht",
-  "etwas, das man nie zurückbekommt, wenn man es verleiht",
-  "ein Geräusch, das dich wahnsinnig macht",
-  "einen Satz, den Eltern immer sagen",
-  "einen Satz, den dein Chef nie sagen sollte",
-  "eine rote Flagge beim Dating",
-  "eine grüne Flagge beim Dating",
-  "ein Guilty Pleasure",
-  "ein Kompliment, das eigentlich keins ist",
-  "einen Ort, an dem man seltsame Leute trifft",
-  "etwas, das man auf einer langen Autofahrt macht",
-  "einen Song, bei dem wirklich jeder mitsingt",
-  "eine Sache, die man ewig vor sich herschiebt",
-  "einen Neujahrsvorsatz, den keiner durchhält",
-  "etwas, das deinen Handy-Akku frisst",
-  "eine Sache, in der du überraschend schlecht bist",
-  "etwas, das man nur tut, wenn niemand zuschaut",
-  "eine peinliche Sache aus der Schulzeit",
-  "einen Trend aus den 2000ern",
-  "ein Spielzeug, das früher jedes Kind hatte",
-  "etwas, das früher normal war und heute komisch wirkt",
-  "einen Beruf, den du als Kind werden wolltest",
-  "etwas, das du gerade eigentlich tun solltest",
-  "eine Notlüge im Job",
-  "etwas, das man nur bei Oma bekommt",
-  "ein Essen, das jeder ein bisschen anders macht",
-  "eine Streitfrage beim Essen",
-  "eine Aufgabe im Haushalt, die keiner machen will",
-  "ein richtig schlechtes Geschenk",
-  "ein Klischee über Deutsche",
-  "etwas, das nur Katzenbesitzer kennen",
-  "etwas, das nur Hundebesitzer kennen",
-  "ein Emoji, das du zu oft benutzt",
-  "etwas, das man in Instagram-Stories postet",
-  "eine App, die du viel zu oft öffnest",
-  "einen Satz, der jedes Gespräch beendet",
-  "etwas, das man sagt, wenn man keine Ahnung hat",
-  "ein Wort, das dich sofort uncool macht",
-  "eine Superkraft, die du im Alltag gebrauchen könntest",
-  "ein Tier, das du gern wärst",
-  "eine Zeit, in die du reisen würdest",
-  "eine Person, mit der du gern essen gehen würdest",
-  "ein Gesetz, das du abschaffen würdest",
-  "etwas, das eigentlich kostenlos sein sollte",
-  "einen Feiertag, den es geben sollte",
-  "etwas, das die Schule dir nie beigebracht hat",
-  "ein Talent, das du gern hättest",
-  "etwas, das du an anderen nervig findest",
-  "einen Typ Mensch im Fitnessstudio",
-  "einen Kollegen-Typ, den jeder kennt",
-  "einen Gast-Typ auf jeder Party",
-  "etwas, das man auf der Arbeit heimlich macht",
-  "etwas, das in jedem Meeting passiert",
-  "das Erste, was du nach dem Aufwachen tust",
-  "ein Comfort-Food für schlechte Tage",
-  "etwas, das man isst, wenn man traurig ist",
-  "einen Ort, an dem du am besten nachdenken kannst",
-  "etwas, das dich sofort entspannt",
-  "einen Geruch, der Erinnerungen weckt",
-  "ein Lied aus deiner Jugend",
-  "etwas, das man aus dem Urlaub mitbringt und nie benutzt",
-  "einen Grund, das Bett heute nicht zu verlassen"
+  {c:"etwas, das du dir als kind gewünscht hast"},
+  {c:"eine Sprache",s:{A:"Albanisch",B:"Baskisch",C:"Chinesisch",D:"Deutsch",E:"Englisch",F:"Französisch",G:"Griechisch",H:"Hebräisch",I:"Italienisch",K:"Koreanisch",L:"Latein",M:"Mandarin",N:"Niederländisch",O:"Okzitanisch",P:"Polnisch",R:"Russisch",S:"Spanisch",T:"Türkisch",U:"Ungarisch",V:"Vietnamesisch",W:"Wallonisch",Z:"Zweisprachig"}},
+  {c:"ein Tier mit Streifen",s:{A:"Afrikanischer Wildesel",B:"Bengaltiger",C:"Corallenschlange",D:"Dalmatiner",E:"Eichhörnchen",F:"Fischotter",G:"Giraffe",H:"Hummel",I:null,K:"Kleiner Falter",L:"Leopard",M:"Marderhund",N:null,O:"Orang-Utan",P:"Panda",R:"Reh",S:"Schachbrettspinne",T:"Tiger",U:null,V:"Vogelspinne",W:"Wanderfalter",Z:"Zebramaki"}},
+  {c:"etwas, das man niemals laut sagen sollte"},
+  {c:"ein Putzgerät",s:{A:"Abstaubtuch",B:"Besen",C:null,D:"Dampfreiniger",E:"Entstauber",F:"Fegenbesen",G:"Gummibürste",H:"Handstaubsauger",I:null,K:"Kehrmaschine",L:"Lappen",M:"Mop",N:null,O:null,P:"Pinsel",R:"Roboterstaubsauger",S:"Staubsauger",T:"Tuch",U:null,V:"Vakuumreiniger",W:"Wischmopp",Z:"Zahnstocher"}},
+  {c:"ein Popsong",s:{A:"Alleine",B:"Baby",C:"Chili",D:"Dance",E:"Eis",F:"Feuer",G:"Gang",H:"Helden",I:"Irgendwie",K:"Komet",L:"Lied",M:"Musik",N:"Nacht",O:"Ohne",P:"Pop",R:"Radio",S:"Song",T:"Tanz",U:"Unser",V:"Verliebt",W:"Wunder",Z:"Zeit"}},
+  {c:"etwas im Kleiderschrank",s:{A:"Anorak",B:"Bluse",C:"Chinohose",D:"Damenmantel",E:"Elastikband",F:"Fleecejacke",G:"Gürtel",H:"Hemd",I:null,K:"Krawatte",L:"Leggings",M:"Mütze",N:"Nadelstreifenanzug",O:"Overalls",P:"Pullover",R:"Regenjacke",S:"Schuhe",T:"T-Shirt",U:"Unterwäsche",V:"Verpackung",W:"Wollsocken",Z:"Zwiebellook"}},
+  {c:"eine Erfindung",s:{A:"Auto",B:"Buchdruckerpresse",C:"Computer",D:"Dampflokomotive",E:"Elektrische Glühbirne",F:"Fernseher",G:"Gedruckte Bibel (Gutenberg)",H:"Heißluftballon",I:"Internet",K:"Kühlschrank",L:"Lichtmaschine (Dynamo)",M:"Mikrowellenherd",N:"Nähmaschine",O:"Optische Telegrafie",P:"Parabolantenne",R:"Radio",S:"Schreibmaschine",T:"Telefon",U:"Uhr (mechanisch)",V:"Videokamera",W:"Wäschetrockner",Z:"Zeitung"}},
+  {c:"etwas auf dem Balkon",s:{A:"Antenne",B:"Blumentopf",C:"Couch",D:"Deko-Lichterkette",E:"Erdbeerpflanze",F:"Fahne",G:"Gartenstuhl",H:"Hängeampel",I:null,K:"Kaminrohr",L:"Liegestuhl",M:"Möbelgruppe",N:"Nussbaum",O:"Obstbaum",P:"Pflanzkübel",R:"Regenrinne",S:"Sonnenschirm",T:"Terrasse",U:"Umzäunung",V:"Vogelbad",W:"Wäscheschnur",Z:"Zaun"}},
+  {c:"eine App, die die Welt braucht"},
+  {c:"einen gegenstand, der in deiner wohnung zu viel platz einnimmt"},
+  {c:"eine Kuchensorte",s:{A:"Apfelkuchen",B:"Bienenstich",C:"Carrot Cake",D:"Dampfnudel",E:"Eierkuchen",F:"Franzbrötchen",G:"Gugelhupf",H:"Himbeerkuchen",I:null,K:"Käsekuchen",L:"Linsenkuchen",M:"Marmorkuchen",N:"Nusskuchen",O:"Obstkuchen",P:"Pflaumenkuchen",R:"Rührkuchen",S:"Schwarzwälder Kirschtorte",T:"Tiramisu",U:null,V:"Vanillekipferl",W:"Waffel",Z:"Zuckerkuchen"}},
+  {c:"etwas Klebriges",s:{A:"Apfelkuchen",B:"Bratapfel",C:"Creme",D:"Dattel",E:"Erdnussbutter",F:"Fruchtgummi",G:"Gelee",H:"Honig",I:null,K:"Kleber",L:"Lebkuchen",M:"Marmelade",N:"Nougat",O:"Obstsalat",P:"Pudding",R:"Reis",S:"Sirup",T:"Tee",U:null,V:"Vanillepudding",W:"Waffel",Z:"Zuckerwatte"}},
+  {c:"etwas, das man aufblasen kann",s:{A:"Aufblasballon",B:"Ballon",C:"Couch",D:"Decke",E:null,F:"Fahrradreifen",G:"Gitarre",H:"Hausluftballon",I:null,K:"Kugel",L:"Luftmatratze",M:"Matratze",N:"Nasendusche",O:"Onanizer",P:"Pusteblume",R:"Reifen",S:"Schlauchboot",T:"Taschentuch",U:null,V:"Verpackung",W:"Wasserballon",Z:"Zelt"}},
+  {c:"ein Nationalpark",s:{A:"Alpen",B:"Bayerischer Wald",C:null,D:"Donau-Auen",E:"Eifel",F:"Feldberg",G:"Grüne Lunge",H:"Harz",I:"Insel Mainau",K:"Kellerwald-Edersee",L:"Lübeck",M:"Müritz",N:"Nationalpark Schwarzwald",O:"Oberpfälzer Wald",P:"Pfälzerwald",R:"Reinhardswald",S:"Spreewald",T:"Thüringer Wald",U:"Unteres Odertal",V:"Vogelsberg",W:"Wattenmeer",Z:"Zittauer Gebirge"}},
+  {c:"etwas Spitzes",s:{A:"Aktenbündel",B:"Bleistift",C:"Cocktailmesser",D:"Dornenkrone",E:"Eiszapfen",F:"Fischgräte",G:"Gartenhecke",H:"Hirschgeweih",I:null,K:"Kerzenflamme",L:"Löffelkante",M:"Messerklinge",N:"Nadelöhr",O:"Opal",P:"Pfeilspitze",R:"Rasierklinge",S:"Schere",T:"Tannennadel",U:null,V:"Vogelschnabel",W:"Wachsmesser",Z:"Zahnschmelz"}},
+  {c:"eine europäische Hauptstadt",s:{A:"Amsterdam",B:"Berlin",C:"Chisinau",D:"Dresden",E:"Eindhoven",F:"Florenz",G:"Glasgow",H:"Hamburg",I:"Istanbul",K:"Kiew",L:"Lissabon",M:"Madrid",N:"Nicosia",O:"Oslo",P:"Paris",R:"Rom",S:"Stockholm",T:"Tallinn",U:"Utrecht",V:"Valletta",W:"Warschau",Z:"Zagreb"}},
+  {c:"etwas, das man auf einer einsamen Insel bräuchte"},
+  {c:"ein Gewürz",s:{A:"Anis",B:"Basilikum",C:"Cayennepfeffer",D:"Dill",E:"Estragon",F:"Fenchel",G:"Gurkum",H:null,I:null,K:"Kümmel",L:"Lavendel",M:"Majoran",N:"Nussmus",O:"Oregano",P:"Pfeffer",R:"Rosenholz",S:"Salbei",T:"Thymian",U:null,V:"Vanille",W:"Weißer Pfeffer",Z:"Zitronenschale"}},
+  {c:"etwas aus Papier",s:{A:"Aktenordner",B:"Buch",C:"Carte",D:"Dokument",E:"E-Mail",F:"Faltblatt",G:"Geschenkverpackung",H:"Heft",I:"Illustration",K:"Karte",L:"Lesezeichen",M:"Magazin",N:"Notizblock",O:"Origami",P:"Papierkorb",R:"Rechnung",S:"Schreibpapier",T:"Taschentuch",U:"Umschlag",V:"Verpackungspapier",W:null,Z:"Zettel"}},
+  {c:"etwas, das man ans ohr legt",s:{A:"Abhörgerät",B:"Brille",C:null,D:"Drahtloskopfhörer",E:null,F:"Füllhorn",G:"Gehörschutz",H:"Hörer",I:null,K:"Kopfhörer",L:"Lautsprecher",M:"Mikrofon",N:null,O:null,P:"Phonograph",R:"Radio",S:"Stethoskop",T:"Telefon",U:null,V:"Verstärker",W:"Walkman",Z:"Zahnersatz"}},
+  {c:"etwas, das dein smartphone ständig von dir wissen will"},
+  {c:"ein Urlaubsland",s:{A:"Albanien",B:"Brasilien",C:"China",D:"Deutschland",E:"England",F:"Frankreich",G:"Griechenland",H:null,I:"Italien",K:"Kanada",L:"Luxemburg",M:"Mexiko",N:"Norwegen",O:null,P:"Polen",R:"Russland",S:"Spanien",T:"Türkei",U:"Ungarn",V:null,W:null,Z:null}},
+  {c:"ein Knochen",s:{A:"Arm",B:"Bauch",C:"Cranium",D:"Darm",E:"Ellenbogen",F:"Finger",G:"Gehirn",H:"Hals",I:null,K:"Knie",L:"Lippe",M:"Mund",N:"Nase",O:"Oberkiefer",P:"Panik",R:"Ribbe",S:"Schädel",T:null,U:null,V:null,W:"Wange",Z:"Zunge"}},
+  {c:"eine Spielzeugmarke",s:{A:"Anker",B:"Barbie",C:"Crayola",D:"Dollarama",E:null,F:"Fisher-Price",G:"Gund",H:"Hasbro",I:null,K:"K'Nex",L:"Lego",M:"Mega Bloks",N:null,O:null,P:"Playmobil",R:"Ravensburger",S:"Schleich",T:"Thomas & Friends",U:null,V:null,W:null,Z:"Zeppelin"}},
+  {c:"etwas, das total überbewertet wird"},
+  {c:"etwas Glattes",s:{A:"Asphalt",B:"Beton",C:"Creme",D:"Dusche",E:"Eis",F:"Folie",G:"Glas",H:"Honig",I:null,K:"Keramik",L:"Lack",M:"Marmor",N:"Nebel",O:"Öl",P:"Porzellan",R:"Reis",S:"Seife",T:"Teig",U:null,V:"Vanille",W:"Wasser",Z:"Zucker"}},
+  {c:"ein Meer oder Ozean",s:{A:"Arktischer Ozean",B:"Baltisches Meer",C:null,D:"Don-Meer",E:"Elbe-Meer",F:"Friesisches Meer",G:"Gelbes Meer",H:"Hudson-Bucht",I:null,K:"Kaspisches Meer",L:"Ligurisches Meer",M:"Mittelmeer",N:"Nordsee",O:"Ostsee",P:"Pazifik",R:"Rotmeer",S:"Schwarzes Meer",T:"Timorsee",U:null,V:"Venedig-Hafen",W:"Weiße Meer",Z:"Zuiderzee"}},
+  {c:"eine Schokoladenmarke",s:{A:"Alpenmilch",B:"Barry",C:"Callebaut",D:"Dove",E:"Energie",F:"Ferrero",G:"Ganache",H:"Hershey",I:null,K:"Kinder",L:"Lindt",M:"Milka",N:"Nestlé",O:"Ovomaltine",P:"Pralina",R:"Ritter Sport",S:"Schoko",T:"Toblerone",U:null,V:"Valrhona",W:"Weihnachtsschokolade",Z:"Zartbitter"}},
+  {c:"ein Verkehrsmittel",s:{A:"Ambulanz",B:"Bus",C:"Camper",D:"Draisine",E:"Eisenbahn",F:"Fahrrad",G:"Gleis",H:"Helikopter",I:null,K:"Kutsche",L:"Lastwagen",M:"Motorrad",N:"Navi",O:null,P:"Pkw",R:"Roller",S:"Schiff",T:"Taxi",U:"U-Bahn",V:"Van",W:"Wagen",Z:"Zug"}},
+  {c:"ein Sternbild",s:{A:"Andromeda",B:"Bärenhüter",C:"Cassiopeia",D:null,E:"Eridanus",F:null,G:"Giraffe",H:"Heracles",I:null,K:"Krebs",L:"Löwe",M:"Mikroskop",N:null,O:"Orion",P:"Pegasus",R:"Rabe",S:"Schwan",T:"Taube",U:"Unicornis",V:"Vogelphönix",W:null,Z:null}},
+  {c:"etwas, das man in den Koffer packt",s:{A:"Anzug",B:"Badehandtuch",C:"Chiffonier",D:"Duschgel",E:"Erste-Hilfe-Set",F:"Föhn",G:"Gürtel",H:"Hemd",I:null,K:"Koffer",L:"Laptop",M:"Mütze",N:"Nachtpflege",O:"Ohrringe",P:"Pullover",R:"Regenjacke",S:"Schuhe",T:"Taschentücher",U:"Unterwäsche",V:"Visierbrille",W:"Wanderstöcke",Z:"Zahnbürste"}},
+  {c:"ein Frühstücksgetränk",s:{A:"Apfelsaft",B:"Brottrunk",C:null,D:"Doppelter Espresso",E:"Eistee",F:"Fruchtsaft",G:"Grüner Tee",H:"Heiße Schokolade",I:null,K:"Kaffee",L:"Limonade",M:"Milch",N:null,O:"Orangensaft",P:"Pulvermilch",R:"Rooibos-Tee",S:"Smoothie",T:"Tee",U:null,V:"Verdünnter Saft",W:"Wasser",Z:"Zapfsaft"}},
+  {c:"ein Schuh",s:{A:"Ankleiderack",B:"Ballerina",C:"Clogs",D:"Damenstiefel",E:"Espadrille",F:"Ferse",G:"Gummistiefel",H:"Hausschuh",I:"Inlineskate",K:"Klettverschluss",L:"Loafer",M:"Mokassin",N:"Nietenstiefel",O:"Over-the-Knee-Stiefel",P:"Pumps",R:"Reitstiefel",S:"Stiefelette",T:"Turnschuh",U:"Unterstiel",V:"Vamp",W:"Waldstiefel",Z:"Zapatos"}},
+  {c:"ein Wort, das deine Oma nicht kennt"},
+  {c:"ein Beruf von früher",s:{A:"Abdecker",B:"Bader",C:"Chirurg",D:"Drescher",E:"Eisenbahner",F:"Fischer",G:"Gärtner",H:"Hirte",I:"Irrerpfleger",K:"Knecht",L:"Lehrer",M:"Müller",N:"Nachtwächter",O:"Optiker",P:"Pfarrer",R:"Reiter",S:"Schmied",T:"Töpfer",U:"Uhrmacher",V:"Vogler",W:"Wirt",Z:"Zollbeamter"}},
+  {c:"eine Zutat auf der Pizza",s:{A:"Anchovis",B:"Basilikum",C:"Champignons",D:"Dill",E:"Ei",F:"Feta",G:"Gorgonzola",H:"Honig",I:"Ingwer",K:"Käse",L:"Lachs",M:"Mozzarella",N:"Nudeln",O:"Oliven",P:"Peperoni",R:"Rucola",S:"Schinken",T:"Thunfisch",U:"Urdinkel",V:"Vollkornmehl",W:"Wurst",Z:"Zucchini"}},
+  {c:"etwas, das man in Instagram-Stories postet"},
+  {c:"ein Musikinstrument",s:{A:"Akkordeon",B:"Blockflöte",C:"Cello",D:"Drumset",E:"E-Gitarre",F:"Flöte",G:"Gitarre",H:"Harfe",I:null,K:"Klavier",L:"Lauten",M:"Mundharmonika",N:null,O:"Oboe",P:"Piano",R:"Rebec",S:"Saxophon",T:"Trompete",U:null,V:"Viola",W:null,Z:"Zither"}},
+  {c:"ein Traumberuf",s:{A:"Arzt",B:"Banker",C:"Chef",D:"Diplomat",E:"Erfinder",F:"Fotograf",G:"Grafiker",H:"Handwerker",I:null,K:"Koch",L:"Lehrer",M:"Musiker",N:"Nurse",O:"Optiker",P:"Polizist",R:"Rechtsanwalt",S:"Sänger",T:"Techniker",U:null,V:"Verkäufer",W:"Wissenschaftler",Z:"Zahnarzt"}},
+  {c:"einen Satz, den dein Chef nie sagen sollte"},
+  {c:"etwas, das du sofort kaufst mit 1 Mio €"},
+  {c:"einen grund, warum du heute hier bist"},
+  {c:"etwas, das man nur tut, wenn niemand zuschaut"},
+  {c:"eine Tech-Firma",s:{A:"Apple",B:"BMW",C:"Cisco",D:"Dell",E:"Epic Games",F:"Fujitsu",G:"Google",H:"HP",I:"IBM",K:"Kaspersky",L:"Lenovo",M:"Microsoft",N:"Nokia",O:"Oracle",P:"Philips",R:"Realme",S:"Samsung",T:"T-Mobile",U:"Uber",V:"Volkswagen",W:"Walmart",Z:"Zeiss"}},
+  {c:"etwas, das man nur bei Oma bekommt"},
+  {c:"eine Programmiersprache",s:{A:"Assembler",B:"Basic",C:"C++",D:"Delphi",E:"Erlang",F:"Fortran",G:"Go",H:"Haskell",I:"Informix",K:"Kotlin",L:"Lisp",M:"Modula",N:null,O:"Oberon",P:"Pascal",R:"Ruby",S:"Smalltalk",T:"Tcl",U:null,V:"VisualBasic",W:null,Z:null}},
+  {c:"ein Tier, das du gern wärst"},
+  {c:"etwas das schwimmt",s:{A:"Alge",B:"Boot",C:"Cocktail",D:"Dampfer",E:"Eisberg",F:"Floss",G:"Gummiboot",H:"Hausboot",I:null,K:"Kahn",L:"Lippe",M:"Moor",N:"Nuss",O:"Öl",P:"Paddel",R:"Reifen",S:"Schiff",T:"Tonne",U:null,V:"Vogel",W:"Wasser",Z:"Zaun"}},
+  {c:"etwas Winziges",s:{A:"Amöbe",B:"Blättchen",C:"Creme",D:"Dorn",E:"Ei",F:"Floh",G:"Gras",H:"Halm",I:"Insekt",K:"Keks",L:"Laub",M:"Mücke",N:"Nase",O:"Obst",P:"Pilz",R:"Regen",S:"Sand",T:"Tropfen",U:"Ufer",V:"Vogel",W:"Wurm",Z:"Zahn"}},
+  {c:"einen Beruf, den du als Kind werden wolltest"},
+  {c:"eine Schlange",s:{A:"Anakonda",B:"Boa",C:"Cobra",D:"Dornenschlange",E:"Eierlegende Wollmilchsau (falsch, keine Schlange)",F:"Feuerschlange",G:"Grüne Baumpython",H:"Höhlenschlange",I:"Igel (falsch, keine Schlange)",K:"Kingschlange",L:"Landschlange",M:"Mamba",N:"Natter",O:"Olivepython",P:"Python",R:"Regenwurm (falsch, keine Schlange)",S:"Schlingnatter",T:"Tropenhornotter",U:"Ungarnnatter",V:"Vipern",W:"Wasserschlange",Z:"Zauneidechse (falsch, keine Schlange)"}},
+  {c:"etwas, das im kühlschrank immer verschwindet"},
+  {c:"ein Haustier",s:{A:"Affe",B:"Bär",C:"Chinchilla",D:"Dackel",E:"Eichhörnchen",F:"Fisch",G:"Gans",H:"Hund",I:null,K:"Katze",L:"Lamm",M:"Maus",N:"Nashorn",O:"Ochse",P:"Pferd",R:"Ratte",S:"Schaf",T:"Taube",U:null,V:"Vogel",W:"Wurm",Z:"Ziege"}},
+  {c:"eine Sportschuh-Marke",s:{A:"Adidas",B:"Birkenstock",C:"Columbia",D:"Deichmann",E:null,F:"Fila",G:"Gabor",H:"Hoka",I:null,K:"Kappa",L:"Lacoste",M:"Merrell",N:"Nike",O:"On",P:"Puma",R:"Reebok",S:"Salomon",T:"Timberland",U:null,V:"Veja",W:"Wolfskin",Z:"Zapato"}},
+  {c:"einen film-charakter, mit dem du durch eine wüste gehen könntest"},
+  {c:"etwas Teures",s:{A:"Anlage",B:"Boot",C:"Computer",D:"Diamant",E:"Elefant",F:"Flugzeug",G:"Gitarre",H:"Haarstrauß",I:"Insel",K:"Klavier",L:"Laptop",M:"Moped",N:"Notebook",O:"Orchidee",P:"Porsche",R:"Reifen",S:"Schuh",T:"Tasche",U:"Uhren",V:"Vase",W:"Wohnung",Z:"Zeitung"}},
+  {c:"etwas, das jeder besitzt, aber nie benutzt"},
+  {c:"eine Modemarke",s:{A:"Adidas",B:"Birkenstock",C:"C&A",D:"Dior",E:"Esprit",F:"Fendi",G:"Gucci",H:"Hugo Boss",I:null,K:"Kayser",L:"Levi's",M:"Mango",N:null,O:"Oakley",P:"Puma",R:"Reebok",S:"Stefan Simchowitz",T:"Tommy Hilfiger",U:null,V:"Versace",W:"Walzen",Z:"Zara"}},
+  {c:"ein Heißgetränk",s:{A:"Apfelschorle",B:"Babycup",C:"Cappuccino",D:"Doppler",E:"Eiskaffee",F:"Frappuccino",G:"Grüner Tee",H:"Heiße Schokolade",I:"Iced Coffee",K:"Kaffee",L:"Latte Macchiato",M:"Milchschokolade",N:"Nescafe",O:"Orangensaft",P:"Pulverkaffee",R:"Rotwein",S:"Schokomilch",T:"Tee",U:"UHT-Milch",V:"Verdünnter Kaffee",W:"Weißbier",Z:"Zapfkaffee"}},
+  {c:"etwas aus Metall",s:{A:"Anker",B:"Bagger",C:"Couchtisch",D:"Dachziegel",E:"Eisen",F:"Fahrrad",G:"Gabel",H:"Hobel",I:null,K:"Kaffeekanne",L:"Löffel",M:"Messer",N:"Nagel",O:null,P:"Pfeife",R:"Regenschirm",S:"Schere",T:"Tasse",U:null,V:"Vase",W:"Wanne",Z:"Zange"}},
+  {c:"etwas Nasses",s:{A:"Abfluss",B:"Badewanne",C:"Clownfish",D:"Dusche",E:"Eis",F:"Fisch",G:"Gletscher",H:"Hafen",I:null,K:"Kanal",L:"Lache",M:"Meer",N:"Nebel",O:"Ozean",P:"Pfütze",R:"Regen",S:"See",T:"Teich",U:"Ufer",V:"Vulkan",W:"Wasserfall",Z:"Zwetschge"}},
+  {c:"ein unangemessenes kompliment, das du jemandem gemacht hast"},
+  {c:"eine App, die du viel zu oft öffnest"},
+  {c:"ein richtig schlechtes Geschenk"},
+  {c:"etwas mit einem Knopf",s:{A:"Abdeckknauf",B:"Blitzlichtknopf",C:"Control-Knopf",D:"Druckknopf",E:"Ein-Knopf-System",F:"Fingerabdruckscanner (mit Knopf)",G:"Gangwahlknopf",H:"Hupknopf",I:null,K:"Kontrollknopf",L:"Lautstärkeregler-Knopf",M:"Master-Knopf",N:"Notaus-Knopf",O:null,P:"Power-Knopf",R:"Reset-Knopf",S:"Startknopf",T:"Tastenkopf",U:"Umstellknopf",V:"Verriegelungsknopf",W:"Wählknopf",Z:"Zündschlüsselknopf"}},
+  {c:"eine talent-show, bei der du sofort gewinnen würdest"},
+  {c:"ein Element (Chemie)",s:{A:"Argon",B:"Blei",C:"Chlor",D:"Darmstoff",E:"Eisen",F:"Fluor",G:"Gold",H:"Helium",I:"Indium",K:"Kalium",L:"Lithium",M:"Magnesium",N:"Neon",O:"Osmium",P:"Phosphor",R:"Rubin",S:"Schwefel",T:"Titan",U:"Uran",V:"Vanadium",W:"Wolfram",Z:"Zink"}},
+  {c:"ein Nachtisch",s:{A:"Apfelstrudel",B:"Brownie",C:"Crème brûlée",D:"Donut",E:"Eisbecher",F:"Fruchtsalat",G:"Gugelhupf",H:"Himbeerjoghurt",I:"Insektenproteinriegel",K:"Kuchen",L:"Lemon Tart",M:"Mousse au Chocolat",N:"Nougateis",O:"Obstsalat",P:"Panna Cotta",R:"Rhabarberkuchen",S:"Schwarzwälder Kirschtorte",T:"Tiramisu",U:"Unbekannt",V:"Vanillepudding",W:"Waffeleis",Z:"Zapfenstreich"}},
+  {c:"ein Getränk mit Alkohol",s:{A:"Alster",B:"Bier",C:"Cognac",D:"Doppelkorn",E:"Eiswein",F:"Fernet",G:"Gin",H:"Himbeergeist",I:"Irish Coffee",K:"Korn",L:"Limoncello",M:"Merlot",N:"Nikolauswein",O:"Oktoberfestbier",P:"Punsch",R:"Rum",S:"Schnaps",T:"Tequila",U:"Underberg",V:"Vodka",W:"Wein",Z:"Zwetschgenwasser"}},
+  {c:"ein Meerestier",s:{A:"Albino-Krabbe",B:"Blauwal",C:"Corydoras",D:"Delfin",E:"Eisbär",F:"Fisch",G:"Garnelen",H:"Hecht",I:null,K:"Krabbe",L:"Lachs",M:"Muschel",N:"Nesseltier",O:"Oktopus",P:"Pinguin",R:"Robbe",S:"Seepferdchen",T:"Tintenfisch",U:null,V:"Vogelkrabbe",W:"Walfisch",Z:"Zitterrochen"}},
+  {c:"ein Streaming-Dienst",s:{A:"Amazon Prime Video",B:"Bonnier",C:"Cinevision",D:"Dazn",E:null,F:"Film4Play",G:"Gaumont",H:"HBO Max",I:null,K:"Kabeleins",L:"Liquiplay",M:"MagentaTV",N:"Netflix",O:"ORF TV",P:"ProSiebenSat.1 Play",R:"RTL+",S:"Sky",T:"Tele5",U:null,V:"Vodafone TV",W:"WELT",Z:"ZDFmediathek"}},
+  {c:"etwas, das im kühlschrank liegt",s:{A:"Apfel",B:"Butter",C:"Creme fraiche",D:"Dill",E:"Eier",F:"Frischkäse",G:"Gurke",H:"Honig",I:null,K:"Käse",L:"Limone",M:"Milch",N:"Nudeln",O:"Oliven",P:"Pudding",R:"Rahm",S:"Salat",T:"Tomate",U:null,V:"Vanillesauce",W:"Wurst",Z:"Zitrone"}},
+  {c:"ein Souvenir",s:{A:"Anstecker",B:"Bildpostkarte",C:"Charmebrille",D:"Dosenöffner",E:"Eisbärfigur",F:"Fächer",G:"Glocke",H:"Holzschale",I:null,K:"Kugelschreiber",L:"Lesezeichen",M:"Magnet",N:"Nussknacker",O:"Ornament",P:"Postkarte",R:"Reiseführer",S:"Schlüsselanhänger",T:"Tasse",U:null,V:"Vase",W:"Wanderstab",Z:"Zeitung"}},
+  {c:"eine Kaffeemarke",s:{A:"Allesbar",B:"Becker's",C:"Café de la Paix",D:"Dallmayr",E:"Espresso",F:"Folgers",G:"Gottlieb",H:"Hagelschutz",I:"Illy",K:"Kaffee Hag",L:"Lavazza",M:"Melitta",N:"Nescafé",O:"Old Town Coffee",P:"Paulaner Kaffee",R:"Rösterie",S:"Starbucks",T:"Tchibo",U:"Urabar",V:"Vittoria One",W:"Wegmans",Z:"Zwilling"}},
+  {c:"ein berühmtes Gemälde",s:{A:"Abendlandschaft mit Mühle",B:"Bettlagerung",C:"Christus bei den Schriftgelehrten",D:"Der Schrei",E:"Eichenwald im Schnee",F:"Frau mit einem Fächer",G:"Garten in Auvers",H:"Himmlische Vater",I:"Ivan der Schreckliche und sein Sohn",K:null,L:"Liebende mit verhängtem Gesicht",M:"Mädchen mit dem Perlenhalsband",N:"Nachtcafé",O:"Ölberg",P:"Pferderennbahn in Longchamp",R:"Reiterkrieg",S:"Schlafender Hirt",T:"Tanzende Frau",U:"Unbekannte",V:"Vor dem Spiegel",W:"Waldteich",Z:"Zwei Kinder am Meer"}},
+  {c:"ein Küchenutensil",s:{A:"Abtropfgitter",B:"Bratpfanne",C:"Colander",D:"Dampfgarer",E:"Eierkocher",F:"Fleischwolf",G:"Gefrierbeutel",H:"Hackmesser",I:null,K:"Kochtopf",L:"Löffel",M:"Mixstab",N:"Nudelholz",O:"Ofenblech",P:"Pfannenwender",R:"Reibe",S:"Schaumkelle",T:"Tee-Ei",U:null,V:"Vorratsdose",W:"Wok",Z:"Zwiebelmesser"}},
+  {c:"etwas am Flughafen",s:{A:"Abflug",B:"Boarding",C:"Check-in",D:"Duty-Free",E:"Entertainment",F:"Flughafen",G:"Gepäck",H:"Helferlein",I:"Information",K:"Koffer",L:"Landebahn",M:"Mietwagen",N:"Navi",O:"Obstsalat",P:"Passkontrolle",R:"Rollbahn",S:"Security",T:"Tasche",U:"Umsteigen",V:"Verzögerung",W:"Wartezone",Z:"Zoll"}},
+  {c:"eine Netflix-Serie",s:{A:"Alice",B:"Black Mirror",C:"Chernobyl",D:"Dark",E:"Erfolg",F:"Friends",G:"Game of Thrones",H:"How to Get Away with Murder",I:"Insecure",K:"Krypton",L:"Locke & Key",M:"Money Heist",N:"Narcos",O:"One Piece",P:"Peaky Blinders",R:"Riverdale",S:"Stranger Things",T:"The Crown",U:"Utopia",V:"Verbotene Liebe",W:"Westworld",Z:"ZeroZeroZero"}},
+  {c:"ein Wort, das dich sofort uncool macht"},
+  {c:"ein Land in Nordamerika",s:{A:"Antigua und Barbuda",B:"Bahamas",C:"Costa Rica",D:"Dominikanische Republik",E:"El Salvador",F:null,G:"Grenada",H:"Haiti",I:null,K:"Kanada",L:null,M:"Martinique",N:"Nicaragua",O:null,P:"Panama",R:"Republik Dominica",S:"St. Kitts und Nevis",T:"Trinidad und Tobago",U:null,V:null,W:null,Z:null}},
+  {c:"eine Notlüge im Job"},
+  {c:"ein Accessoire",s:{A:"Armband",B:"Brille",C:"Cape",D:"Dolch",E:"Ehering",F:"Füllfederhalter",G:"Gürtel",H:"Halskette",I:null,K:"Krawatte",L:"Lederhandschuh",M:"Mütze",N:null,O:"Ohrring",P:"Perücke",R:"Ring",S:"Schal",T:"Tasche",U:null,V:"Veilchen",W:"Wollmütze",Z:"Zopf"}},
+  {c:"ein gefährlicher Beruf",s:{A:"Abenteurer",B:"Bergsteiger",C:null,D:"Dynamitleger",E:null,F:"Feuerwehrmann",G:"Geiger",H:"Hochseefischer",I:null,K:"Kletterer",L:"Lehrer",M:"Minenarbeiter",N:null,O:null,P:"Pilot",R:"Rettungsschwimmer",S:"Stürmer",T:"Terrorist",U:null,V:"Verbrecher",W:"Wächter",Z:"Zahnarzt"}},
+  {c:"etwas das fliegen kann",s:{A:"Adler",B:"Ballon",C:"Cockpit",D:"Drohne",E:"Eagle",F:"Flugzeug",G:"Gleiter",H:"Helikopter",I:null,K:"Kite",L:"Lufthansa",M:"Meteor",N:"Nebelkerze",O:"Ornithopter",P:"Papierflieger",R:"Raumschiff",S:"Segelflugzeug",T:"Thermik",U:"Ufo",V:"Vogel",W:"Wasserflugzeug",Z:"Zeppelin"}},
+  {c:"etwas, das nur Kinder cool finden"},
+  {c:"ein Musical",s:{A:"Anatevka",B:"Bugsy Malone",C:"Cats",D:"Das Phantom der Oper",E:"Evita",F:"Fiddler on the Roof",G:"Grease",H:"Hair",I:"Im weißen Rößl",K:"Kiss Me, Kate",L:"Les Misérables",M:"My Fair Lady",N:"Notre-Dame de Paris",O:"Oliver!",P:"Phantom der Oper",R:"Rent",S:"Starlight Express",T:"The Phantom of the Opera",U:"Urinetown",V:"Vivaldi",W:"West Side Story",Z:"Zorro"}},
+  {c:"etwas, das man aus dem Urlaub mitbringt und nie benutzt"},
+  {c:"eine Stadt",s:{A:"Aachen",B:"Berlin",C:"Cologne",D:"Dresden",E:"Erfurt",F:"Frankfurt",G:"Göttingen",H:"Hamburg",I:null,K:"Köln",L:"Leipzig",M:"München",N:"Nürnberg",O:"Offenburg",P:"Potsdam",R:"Regensburg",S:"Stuttgart",T:"Trier",U:"Ulm",V:null,W:"Weimar",Z:"Zürich"}},
+  {c:"etwas im Bad",s:{A:"Abfluss",B:"Badewanne",C:"Creme",D:"Dusche",E:"Eimer",F:"Fön",G:"Gel",H:"Handtuch",I:null,K:"Kerze",L:"Lotion",M:"Mopp",N:"Nagelfeile",O:"Öl",P:"Parfüm",R:"Regenbogen",S:"Seife",T:"Tasse",U:"Unterwäsche",V:"Vorhang",W:"Waschbecken",Z:"Zahnbürste"}},
+  {c:"ein Vulkan",s:{A:"Ätna",B:"Baikal",C:"Cotopaxi",D:"Dakota",E:"Etna",F:"Fagradalsfjall",G:"Grímsvötn",H:"Hekla",I:"Irazú",K:"Krakatau",L:"Laki",M:"Mauna Loa",N:"Nyiragongo",O:"Ol Doinyo Lengai",P:"Piton de la Fournaise",R:"Ruapehu",S:"Santorin",T:"Tambora",U:"Unzen",V:"Vesuv",W:null,Z:"Zyuratkul"}},
+  {c:"eine Sache, die man ewig vor sich herschiebt"},
+  {c:"ein Getränkehersteller",s:{A:"Almdudler",B:"Brauerei Beck's",C:"Coca-Cola",D:"Donaueschingen Mineralwasser",E:"Erdinger Weißbräu",F:"Fritz-Kola",G:"Grolsch",H:"Hasseröder",I:null,K:"Krombacher",L:"Leffe",M:"Mönchshof",N:null,O:null,P:"Pilsner Urquell",R:"Rothaus",S:"St. Pauli",T:"Tuborg",U:null,V:null,W:null,Z:"Zwiesel"}},
+  {c:"ein Superheld",s:{A:"Ant-Man",B:"Batman",C:"Captain America",D:"Deadpool",E:"Elfenbein-Ritter",F:"Flash",G:"Green Lantern",H:"Hulk",I:"Iron Man",K:"Kraven der Jäger",L:"Loki",M:"Menschliche Fackel",N:"Nightwing",O:"Oberon (aus Der König von Avalon, oft als magischer Held betrachtet)",P:"Punisher",R:"Robin",S:"Spider-Man",T:"Thor",U:"Unbreakable",V:"Venom",W:"Wolverine",Z:"Zorro"}},
+  {c:"ein Cocktail",s:{A:"Alaska",B:"Black Russian",C:"Cosmopolitan",D:"Daiquiri",E:"Espresso Martini",F:"French 75",G:"Gin Tonic",H:"Hugo",I:"Irish Coffee",K:"Kir Royale",L:"Lemon Drop",M:"Margarita",N:"Negroni",O:"Old Fashioned",P:"Pina Colada",R:"Rum Sour",S:"Spritz",T:"Tequila Sunrise",U:null,V:"Vieux Carre",W:"Whiskey Sour",Z:"Zapatero"}},
+  {c:"ein Snack fürs Kino",s:{A:"Apfelchips",B:"Bratwurststäbchen",C:"Chips",D:"Dattelriegel",E:"Erdnussflips",F:"Frischkäse-Dip",G:"Gummibärchen",H:"Himbeerpüree-Popcorn",I:null,K:"Kekssplitter",L:"Lachs-Chips",M:"Mandelchips",N:"Nuss-Mix",O:"Oliven-Snack",P:"Popcorn",R:"Reiswaffeln",S:"Schokolinsen",T:"Traubenkern-Chips",U:"Ungarische Paprika-Chips",V:"Vegetarische Würstchen-Snacks",W:"Waffelchips",Z:"Zwiebelringe"}},
+  {c:"ein*e DJ",s:{A:"Alva",B:"Beatboxer",C:"Chillout-DJ",D:"DJ Kool Herc",E:"Eddie Amador",F:"Felix Jaehn",G:"Gerd Jankowski",H:"Hans Zimmer",I:"Ingo Politz",K:"Krafty Kuts",L:"Laurent Garnier",M:"Marcelinho",N:"Nina Kraviz",O:"Oliver Heldens",P:"Paul van Dyk",R:"Robert Hood",S:"Sven Väth",T:"Tale Of Us",U:"Underworld",V:"Vitalic",W:"Wighnomy Brothers",Z:"Zachary Lefebvre"}},
+  {c:"ein Würfelspiel",s:{A:"Aufgabe",B:"Brettspiel",C:"Catan",D:"Dominion",E:"Euchre",F:"Fünf",G:"Ganz oder Gar",H:"Halb-Halb",I:"Igel",K:"Königskinder",L:"Ludo",M:"Mensch ärgere Dich nicht",N:"Nanqui",O:"Othello",P:"Poker",R:"Rummy",S:"Schach",T:"Tombola",U:"Uno",V:"Versteckspiel",W:"Würfelspiel",Z:"Zwanzigundeins"}},
+  {c:"ein Gas",s:{A:"Argon",B:"Butan",C:"Chlor",D:"Dampf",E:"Eisenoxidsulfat",F:"Fluor",G:"Gallium",H:"Helium",I:"Iod",K:"Kohlenstoffdioxid",L:"Lachgas",M:"Methan",N:"Neon",O:"Ozon",P:"Propan",R:"Radon",S:"Schwefeldioxid",T:"Tetrafluorkohlenstoff",U:"Uranhexafluorid",V:"Vanadiumhexafluorid",W:"Wasserstoff",Z:"Zinnhexafluorid"}},
+  {c:"etwas, das dich sofort müde macht"},
+  {c:"eine Pflanze",s:{A:"Ahorn",B:"Bambus",C:"Cherry",D:"Dahlie",E:"Eiche",F:"Fichte",G:"Gurke",H:"Heidelbeere",I:null,K:"Kaktus",L:"Linde",M:"Mohn",N:"Nelke",O:"Olivenbaum",P:"Paprika",R:"Rose",S:"Sonnenblume",T:"Tomate",U:"Ulme",V:"Veilchen",W:"Weide",Z:"Zwiebel"}},
+  {c:"eine Pizzasorte",s:{A:"Apfelkuchenpizza",B:"Bolognese-Pizza",C:"Capricciosa",D:"Diavola",E:null,F:"Funghi",G:"Gorgonzola",H:"Hawaii",I:"Insalata",K:"Käse-Hack-Pizza",L:"Lachs-Pizza",M:"Margherita",N:null,O:"Oliven-Pizza",P:"Pizza Quattro Formaggi",R:"Rucola-Pizza",S:"Salami-Pizza",T:"Trüffel-Pizza",U:"Ungherese",V:"Vegetarische Pizza",W:"Weißwurst-Pizza",Z:"Ziegenkäse-Pizza"}},
+  {c:"etwas, das du heute schon gegessen hast"},
+  {c:"ein deutsches Gericht",s:{A:"Apfelkuchen",B:"Bratwurst",C:"Currywurst",D:"Döner",E:"Eisbein",F:"Flädle",G:"Grünkohl",H:"Haxe",I:null,K:"Kartoffelsuppe",L:"Leberwurst",M:"Maultasche",N:"Nudelauflauf",O:"Obatzda",P:"Pfannkuchen",R:"Roulade",S:"Spätzle",T:"Thuringer",U:null,V:null,W:"Weisswurst",Z:"Zwiebelkuchen"}},
+  {c:"etwas, das früher normal war und heute komisch wirkt"},
+  {c:"ein Fluss",s:{A:"Alster",B:"Bodensee",C:"Cottbuser Fließ",D:"Donau",E:"Elbe",F:"Fluss",G:"Garonne",H:"Havel",I:"Isar",K:"Kamp",L:"Lahn",M:"Main",N:"Neckar",O:"Oder",P:"Pegnitz",R:"Rhine",S:"Spree",T:"Thaya",U:"Unstrut",V:"Vltava",W:"Weser",Z:"Zschopau"}},
+  {c:"ein Kinderfilm",s:{A:"Alice im Wunderland",B:"Bambi",C:"Cinderella",D:"Der kleine Eisbär",E:"E.T.",F:"Findet Nemo",G:"Gullivers Reisen",H:"Harry Potter",I:"Ice Age",K:"Känguru-Kuddelmuddel",L:"Lassie",M:"Momo",N:"Neon Genesis Evangelion",O:"Oliver & Co.",P:"Peter Pan",R:"Robinson Crusoe",S:"Shrek",T:"Tom & Jerry",U:"Unser Sandmännchen",V:"Veronica Mars",W:"Winnie Puuh",Z:"Zorro"}},
+  {c:"eine Krankheit",s:{A:"Asthma",B:"Blindheit",C:"COPD",D:"Diabetes",E:"Epilepsie",F:"Flechte",G:"Grippe",H:"Herpes",I:"Infarkt",K:"Krebs",L:"Lungenentzündung",M:"Migräne",N:"Nasenbluten",O:"Obstipation",P:"Parkinson",R:"Rheuma",S:"Schlaganfall",T:"Tuberkulose",U:"Übelkeit",V:"Varizen",W:"Wundrose",Z:"Zahnschmerzen"}},
+  {c:"einen guten Grund, das Handy wegzulegen"},
+  {c:"ein gegenstand in der tasche",s:{A:"Apfel",B:"Brieftasche",C:"Chips",D:"Draht",E:"Eieruhr",F:"Föhn",G:"Geldbeutel",H:"Handy",I:null,K:"Kugelschreiber",L:"Löffel",M:"Münze",N:"Nadel",O:"Ölflasche",P:"Pullover",R:"Ring",S:"Schlüssel",T:"Taschentuch",U:"Uhr",V:"Visitenkarte",W:null,Z:null}},
+  {c:"ein Gefühl",s:{A:"Angst",B:"Behagen",C:"Chaos",D:"Dankbarkeit",E:"Eifersucht",F:"Freude",G:"Gefallen",H:"Hoffnung",I:"Interesse",K:"Kummer",L:"Leidenschaft",M:"Melancholie",N:"Neid",O:"Optimismus",P:"Panik",R:"Resignation",S:"Sorge",T:"Traurigkeit",U:"Überraschung",V:"Verachtung",W:"Wut",Z:"Zuneigung"}},
+  {c:"ein Sinnesorgan",s:{A:"Augenbraue",B:"Bauchnabel",C:"Cornea",D:"Darm",E:"Elfenbein",F:"Finger",G:"Gaumen",H:"Hals",I:"Iris",K:"Knie",L:"Leber",M:"Mund",N:"Nase",O:"Ohrring",P:"Pore",R:"Rücken",S:"Schädel",T:null,U:"Uterus",V:"Vene",W:"Wimper",Z:"Zahn"}},
+  {c:"etwas, das deinen Handy-Akku frisst"},
+  {c:"eine berühmte Person",s:{A:"Angela Merkel",B:"Bundestag",C:"Christoph Waltz",D:"Dieter Bohlen",E:"Einstein",F:"Franz Beckenbauer",G:"Goethe",H:"Hans Zimmer",I:null,K:"Karl Marx",L:"Ludwig van Beethoven",M:"Marilyn Monroe",N:null,O:"Otto von Bismarck",P:"Popeye",R:"Reinhold Messner",S:"Sigmund Freud",T:"Thomas Mann",U:null,V:"Vincent van Gogh",W:"Wolfgang Amadeus Mozart",Z:"Zlatan Ibrahimović"}},
+  {c:"ein Möbelstück",s:{A:"Anrichte",B:"Bettkopf",C:"Chaiselongue",D:"Dressur",E:"Esstisch",F:"Fauteuil",G:"Garderobe",H:"Hocker",I:null,K:"Kommode",L:"Liege",M:"Matratze",N:"Nachttisch",O:"Ohrensessel",P:"Polsterstuhl",R:"Regal",S:"Schrank",T:"Tisch",U:"Umkleidespiegel",V:"Vitrine",W:"Wandschrank",Z:"Zeitschriftenhalter"}},
+  {c:"ein Vogel",s:{A:"Adler",B:"Blaumeise",C:"Coot",D:"Drossel",E:"Ente",F:"Fasan",G:"Gans",H:"Huhn",I:null,K:"Kranich",L:"Lerche",M:"Möwe",N:"Nachtigall",O:"Orphean",P:"Papagei",R:"Reiher",S:"Spatz",T:"Taube",U:"Uhu",V:"Vogel",W:"Wachtel",Z:"Zaunkönig"}},
+  {c:"ein baum mit roter frucht",s:{A:"Apfelbaum",B:"Birnenbaum",C:null,D:"Dattelbaum",E:"Eberesche",F:"Feigenbaum",G:"Granatapfelbaum",H:"Holunder",I:null,K:"Kirschbaum",L:"Litschibaum",M:"Maulbeerbaum",N:"Nussbaum",O:"Orangebaum",P:"Pfirsichbaum",R:"Rotholzbaum",S:"Stechpalme",T:"Tamariske",U:null,V:"Vegetationsform",W:"Walnussbaum",Z:"Zitronenbaum"}},
+  {c:"eine Lüge, die jeder schon mal gesagt hat"},
+  {c:"ein musikgenre",s:{A:"Ambient",B:"Blues",C:"Chanson",D:"Disco",E:"Electro",F:"Funk",G:"Gospel",H:"Hardcore",I:null,K:"Klassik",L:"Liedermacher",M:"Metal",N:"Neue Deutsche Welle",O:"Opera",P:"Pop",R:"Rap",S:"Soul",T:"Techno",U:null,V:"Volksmusik",W:"Worldmusic",Z:"Zupfmusik"}},
+  {c:"etwas, das man googelt, aber nie zugibt"},
+  {c:"eine olympische Disziplin",s:{A:"Athletik",B:"Boxen",C:"Curling",D:"Degenfechten",E:"Eishockey",F:"Fußball",G:"Gewichtheben",H:"Handball",I:null,K:"Kanupolo",L:"Leichtathletik",M:"Moderner Fünfkampf",N:null,O:"Oberschweber",P:"Polo",R:"Reiten",S:"Schwimmen",T:"Tennis",U:"Unihockey",V:"Volleyball",W:"Wasserspringen",Z:null}},
+  {c:"einen Ort, an dem du am besten nachdenken kannst"},
+  {c:"ein Videospiel",s:{A:"Animal Crossing",B:"Battlefield",C:"Call of Duty",D:"Doom",E:"Elden Ring",F:"FIFA",G:"GTA",H:null,I:null,K:"Kingdom Hearts",L:"League of Legends",M:"Minecraft",N:"Need for Speed",O:null,P:"Pac-Man",R:"Resident Evil",S:"SimCity",T:"Tetris",U:null,V:null,W:null,Z:"Zelda"}},
+  {c:"ein Ohrwurm",s:{A:"Ach du lieber Himmel",B:"Barbie Girl",C:"Chili con Carne",D:"Dschingis Khan",E:"Ein Lied für dich",F:"Freiheit",G:"Gangnam Style",H:"Happy Birthday",I:"Ich bin ein Berliner",K:"Kuckuck, der ruft aus dem Wald",L:"La Paloma",M:"Mickey Mouse Club March",N:"Nimm dir die Zeit",O:"Ohne dich",P:"Pump Up the Jam",R:"Rolling in the Deep",S:"Schall und Rauch",T:"Tequila",U:"Under Pressure",V:"Viva la Vida",W:"Wunder geschehen",Z:"Zehn kleine Negerlein"}},
+  {c:"eine grüne Flagge beim Dating"},
+  {c:"eine Aufgabe im Haushalt, die keiner machen will"},
+  {c:"einen Song, bei dem wirklich jeder mitsingt"},
+  {c:"eine deutsche Band",s:{A:"Apache 207",B:"Beatsteaks",C:"Culcha Candela",D:"Die Toten Hosen",E:"Eisblume",F:"Fettes Fett",G:"Gruppenhaus",H:"Haim",I:null,K:"Kraftklub",L:"Lindstrøm",M:"Max Herre",N:"Nina Chuba",O:"Otto Waalkes",P:"Peter Fox",R:"Rammstein",S:"Silly",T:"Tokio Hotel",U:null,V:null,W:null,Z:"Zappabratens"}},
+  {c:"eine Website",s:{A:"Amazon.de",B:"Bild.de",C:"Chip.de",D:"Duden.de",E:"Ebay.de",F:"Focus.de",G:"Golem.de",H:"Heise.de",I:"Instagram.com",K:"Kleinanzeigen.de",L:"LinkedIn.com",M:"Microsoft.com",N:"Netflix.com",O:"Otto.de",P:"ProSieben.de",R:"Rekord.de",S:"Spiegel.de",T:"Tagesschau.de",U:"Uber.de",V:"Volkswagen.com",W:"Wikipedia.org",Z:"Zeit.de"}},
+  {c:"eine Fluggesellschaft",s:{A:"Air Berlin",B:"British Airways",C:"Condor",D:"DHL Aviation",E:"Eurowings",F:"Flybe",G:"Germania",H:"Hapag-Lloyd Flug",I:null,K:null,L:"Lufthansa",M:null,N:null,O:null,P:null,R:"Ryanair",S:"SAS",T:"TUI fly",U:null,V:null,W:null,Z:null}},
+  {c:"ein Trikot-Sport",s:{A:"American Football",B:"Basketball",C:"Cricket",D:null,E:null,F:"Fußball",G:"Golf",H:"Handball",I:null,K:"Karate",L:"Leichtathletik",M:"Motorrad",N:null,O:"Olympia",P:"Polo",R:"Rugby",S:"Schwimmen",T:"Tennis",U:null,V:"Volleyball",W:"Wrestling",Z:"Zweier-Bob"}},
+  {c:"eine Hotelkette",s:{A:"Accor",B:"Best Western",C:"Comfort Inn",D:"Derag",E:"Eckermann Hotels",F:"Ferienhotel",G:"Gasthof",H:"Hilton",I:"InterContinental",K:"Kempinski",L:"Loews",M:"Marriott",N:"NH Hotels",O:"Orbis",P:"Premier Inn",R:"Radisson Blu",S:"Steigenberger",T:"TUI Hotels",U:"Upotel",V:"Villinger Hotel",W:"Wombats",Z:"Zur Rose"}},
+  {c:"ein Gemüse",s:{A:"Artischocke",B:"Brokkoli",C:"Champignon",D:"Dill",E:"Erdnuss",F:"Fenchel",G:"Gurke",H:null,I:"Ingwer",K:"Kohlrabi",L:"Lauch",M:"Mais",N:"Nudel",O:"Oliven",P:"Paprika",R:"Radieschen",S:"Spinat",T:"Tomate",U:null,V:"Vogerlsprossen",W:"Wurzel",Z:"Zwiebel"}},
+  {c:"ein Zootier",s:{A:"Affe",B:"Bär",C:"Chimpanse",D:"Delfin",E:"Elefant",F:"Fuchs",G:"Giraffe",H:"Hund",I:null,K:"Känguru",L:"Löwe",M:"Maus",N:"Nashorn",O:"Ozelot",P:"Pinguin",R:"Ratte",S:"Schimpanse",T:"Tiger",U:null,V:"Vogel",W:"Wal",Z:"Zebra"}},
+  {c:"etwas mit Rädern",s:{A:"Anhänger",B:"Buggy",C:"Coupe",D:"Draisine",E:"E-Bike",F:"Fahrrad",G:"Gokart",H:"Heckrad",I:null,K:"Kutsche",L:"Lastwagen",M:"Motorrad",N:"Navi",O:null,P:"Pkw",R:"Roller",S:"Schlepper",T:"Traktor",U:"Unimog",V:"Velo",W:"Wagen",Z:"Zug"}},
+  {c:"ein*e Schauspieler*in",s:{A:"August Zirner",B:"Bruno Ganz",C:"Cate Blanchett",D:"Dagmar Manzel",E:"Elisabeth Schwarzkopf",F:"Fritz Karl",G:"Götz George",H:"Hans Albers",I:null,K:"Katharina Schüttler",L:"Lars Eidinger",M:"Meryl Streep",N:"Nina Hoss",O:"Oliver Masucci",P:"Peter Lohmeyer",R:"Ruth Maria Kubitschek",S:"Sandra Hüller",T:"Til Schweiger",U:null,V:"Volkmar Kleinert",W:"Wolfgang Preiss",Z:"Zachary Quinto"}},
+  {c:"etwas, das eigentlich kostenlos sein sollte"},
+  {c:"einen Trend aus den 2000ern"},
+  {c:"eine nachricht, die du schon mal nicht gesendet hast"},
+  {c:"ein getränk ohne alkohol",s:{A:"Apfelschorle",B:"Bitter Lemon",C:"Coca-Cola",D:"Dudley's Dampfbier",E:"Eistee",F:"Fanta",G:"Gin Tonic",H:"Himbeersaft",I:"Inka-Kaffee",K:"Kakao",L:"Limonade",M:"Mineralwasser",N:"Nektar",O:"Orangensaft",P:"Pulverlimonade",R:"Riesling",S:"Schorle",T:"Tee",U:"Ungesüßter Tee",V:"Veritas Limonade",W:"Wasser",Z:"Zitronensaft"}},
+  {c:"ein Land",s:{A:"Argentinien",B:"Brasilien",C:"China",D:"Deutschland",E:"Estland",F:"Finnland",G:"Griechenland",H:"Holland",I:"Indien",K:"Kanada",L:"Lettland",M:"Mexiko",N:"Norwegen",O:"Österreich",P:"Polen",R:"Russland",S:"Schweden",T:"Tschechien",U:"Ungarn",V:"Venezuela",W:null,Z:"Zypern"}},
+  {c:"ein Reptil",s:{A:"Alligator",B:"Brillenschlange",C:"Caiman",D:"Drachenzwerg",E:"Eidechse",F:"Froschschlange",G:"Gecko",H:"Höhlenspringer",I:null,K:"Krokodil",L:"Leguan",M:"Monitor",N:null,O:"Ocellated Gecko",P:"Python",R:"Riesenskink",S:"Schleichenotter",T:"Tegus",U:null,V:null,W:null,Z:"Zauneidechse"}},
+  {c:"etwas, das besser schmeckt, als es sollte"},
+  {c:"etwas in der Garage",s:{A:"Autoreifen",B:"Bohrer",C:"Computer",D:"Drahtseilzug",E:"Eimer",F:"Fahrrad",G:"Gartenhocker",H:"Hebebühne",I:null,K:"Kettensäge",L:"Leiter",M:"Motoröl",N:"Nagelkasten",O:"Ölfilter",P:"Pneumatikhammer",R:"Radstand",S:"Schraubendreher",T:"Tischlerbank",U:null,V:"Verpackungsmaterial",W:"Werkzeugschrank",Z:"Zange"}},
+  {c:"ein olympischer Austragungsort",s:{A:"Alpenarena",B:"Berlin Arena",C:"Colosseum",D:"Dynamo-Stadion",E:"Eisstadion",F:"Fritz-Walter-Stadion",G:"Gottorp-Schloss",H:"Hamburg-Arena",I:"Indoor-Stadion",K:"Kolosseum",L:"Luzerner Messehalle",M:"München-Arena",N:"Nürburgring",O:"Olympiastadion",P:"Potsdamer Platz",R:"RheinEnergieStadion",S:"Schauspielhaus",T:"Tempelhofer Feld",U:"Unter den Linden",V:"Volksparkstadion",W:"Waldstadion",Z:"Zugspitzarena"}},
+  {c:"ein Edelstein",s:{A:"Amethyst",B:"Beryll",C:"Chrysolith",D:"Diamant",E:"Eisenstein",F:"Feldspat",G:"Granat",H:"Hämatit",I:"Iolithe",K:"Korund",L:"Lapislazuli",M:"Mondstein",N:"Nephrit",O:"Opal",P:"Peridot",R:"Rubin",S:"Saphir",T:"Topas",U:"Unakit",V:"Variszit",W:null,Z:"Zirkon"}},
+  {c:"ein Geräusch, das dich wahnsinnig macht"},
+  {c:"etwas, das man niemals teilen will"},
+  {c:"ein Handwerk",s:{A:"Anstreicher",B:"Bäcker",C:"Cocktailbar",D:"Dachdecker",E:"Elektriker",F:"Friseur",G:"Gärtner",H:"Heizungsbauer",I:null,K:"Konditor",L:"Lokführer",M:"Mechaniker",N:"Nagelschmied",O:"Optiker",P:"Polsterer",R:"Reparateur",S:"Schreiner",T:"Tischler",U:null,V:"Verpacker",W:"Wagner",Z:"Zimmermann"}},
+  {c:"ein Jungenname",s:{A:"Alexander",B:"Benjamin",C:"Christian",D:"Daniel",E:"Emil",F:"Felix",G:"Georg",H:"Hans",I:"Isaac",K:"Konrad",L:"Lukas",M:"Maximilian",N:"Niklas",O:"Otto",P:"Philipp",R:"Robert",S:"Stefan",T:"Thomas",U:"Ulrich",V:"Victor",W:"Wolfgang",Z:"Zacharias"}},
+  {c:"ein Hobby, das teurer ist, als es aussieht"},
+  {c:"ein Film",s:{A:"American Psycho",B:"Batman",C:"Cinema Paradiso",D:"Das Leben der Anderen",E:"E.T.",F:"Fight Club",G:"Gladiator",H:"Harry Potter",I:"Inception",K:"Kill Bill",L:"La La Land",M:"Matrix",N:"Nashville",O:"Oldboy",P:"Pulp Fiction",R:"Rocky",S:"Star Wars",T:"Titanic",U:"Up - Up und weg",V:"Vertigo",W:"Wall-E",Z:"Zurück in die Zukunft"}},
+  {c:"eine Insel",s:{A:"Amsterdam",B:"Bali",C:"Cyprus",D:"Dänemark",E:"Easter Island",F:"Finnland",G:"Großbritannien",H:"Hawaii",I:"Island",K:"Kreta",L:"Lanzarote",M:"Madeira",N:"Neuseeland",O:"Österreich",P:"Portugal",R:"Republik Malediven",S:"Sardinien",T:"Teneriffa",U:"Usedom",V:"Venedig",W:"Wales",Z:"Zypern"}},
+  {c:"etwas an der Wand",s:{A:"Abstandshalter",B:"Bilderrahmen",C:"Chromständer",D:"Dachlatte",E:"Eckverbinder",F:"Fensterbank",G:"Gitterrost",H:"Halterung",I:null,K:"Kleiderhaken",L:"Leiste",M:"Maueranker",N:null,O:null,P:"Platte",R:"Regal",S:"Schräge",T:"Türangel",U:"Unterputz",V:"Verkleidung",W:"Wandhalter",Z:"Zierleiste"}},
+  {c:"ein Mädchenname",s:{A:"Anna",B:"Berta",C:"Clara",D:"Dagmar",E:"Emilia",F:"Frieda",G:"Greta",H:"Helga",I:"Ingrid",K:"Klara",L:"Lena",M:"Marie",N:"Nora",O:"Olivia",P:"Paula",R:"Rosa",S:"Sara",T:"Theresa",U:"Ursula",V:"Vanessa",W:"Wendy",Z:"Zoe"}},
+  {c:"ein Fabelwesen",s:{A:"Alp",B:"Basilisk",C:"Centaur",D:"Drache",E:"Einhorn",F:"Fenrir",G:"Golem",H:"Hobbit",I:null,K:"Kobold",L:"Lichtelf",M:"Mensch",N:"Nixe",O:"Ork",P:"Pegasus",R:"Riese",S:"Sirene",T:"Troll",U:null,V:"Vampir",W:"Werwolf",Z:"Zwerg"}},
+  {c:"ein Kartenspiel",s:{A:"Aufgabe",B:"Brettspiel",C:"Cardgame",D:"Domino",E:"Euchre",F:"Fischlegen",G:"Ganz oder Gar",H:"Halma",I:null,K:"Kartenspiel",L:"Lunapark",M:"Mensch ärgere Dich nicht",N:null,O:null,P:"Poker",R:"Rummy",S:"Skat",T:"Tarock",U:null,V:null,W:"Whist",Z:"Zwischenspiel"}},
+  {c:"eine Hunderasse",s:{A:"Akita",B:"Beagle",C:"Corgi",D:"Dackel",E:"Eurasier",F:"Foxterrier",G:"Golden Retriever",H:"Husky",I:null,K:"Keeshond",L:"Labrador",M:"Mops",N:"Neufundländer",O:"Old English Sheepdog",P:"Pudel",R:"Rottweiler",S:"Schäferhund",T:"Terrier",U:null,V:null,W:null,Z:"Zwergpinscher"}},
+  {c:"eine Insel im Mittelmeer",s:{A:"Ägypten",B:"Bari",C:"Creta",D:"Dänemark",E:"Estland",F:"Finnland",G:"Griechenland",H:"Holland",I:"Island",K:"Kroatien",L:"Litauen",M:"Malta",N:"Norwegen",O:"Österreich",P:"Polen",R:"Rumänien",S:"Sardinien",T:"Tunesien",U:"Ungarn",V:"Venedig",W:"Weißrussland",Z:"Zypern"}},
+  {c:"etwas, das dich wütend macht, obwohl es klein ist"},
+  {c:"ein Laubbaum",s:{A:"Ahorn",B:"Birke",C:"Cedre",D:"Douglasie",E:"Eiche",F:"Fichte",G:"Ginkgo",H:"Hainbuche",I:"Ilex",K:"Kiefer",L:"Linde",M:"Möwe",N:"Nussbaum",O:"Obstbaum",P:"Pappel",R:"Robinie",S:"Spitzahorn",T:"Tanne",U:"Ulme",V:"Vogelbeere",W:"Weide",Z:"Zirke"}},
+  {c:"etwas, das dir sofort gute Laune macht"},
+  {c:"eine Maßeinheit",s:{A:"Ar",B:"Bar",C:"Centimeter",D:"Deciliter",E:"Elektronvolt",F:"Farad",G:"Gramm",H:"Hektoliter",I:"Inch",K:"Kelvin",L:"Liter",M:"Meter",N:"Newton",O:"Ohm",P:"Pascal",R:"Roentgen",S:"Sekunde",T:"Tesla",U:null,V:"Volumen",W:"Watt",Z:"Zentimeter"}},
+  {c:"ein spielzeug für kinder",s:{A:"Auto",B:"Ball",C:"Computer",D:"Drachen",E:"Eisenbahn",F:"Fußball",G:"Giraffe",H:"Hund",I:"Igel",K:"Kugel",L:"Lampe",M:"Maus",N:"Nuss",O:"Obst",P:"Puppe",R:"Roboter",S:"Schiff",T:"Tee",U:"Uhr",V:"Vogel",W:"Wurm",Z:"Zebra"}},
+  {c:"etwas Durchsichtiges",s:{A:"Acrylglas",B:"Brille",C:"Cellophan",D:"Duschvorhang",E:"Eis",F:"Fenster",G:"Glas",H:"Hydrogel",I:null,K:"Klarsichtfolie",L:"Luftballon",M:"Mikrochip",N:null,O:"Öffentliches Glas",P:"Plastiktüte",R:"Resorcin",S:"Schnecke",T:"Türscheibe",U:"Ultraschallgel",V:"Vase",W:"Wasser",Z:"Zellglas"}},
+  {c:"ein Spielzeug, das früher jedes Kind hatte"},
+  {c:"eine Suppe",s:{A:"Apfelschorle",B:"Borschtsch",C:"Cocktail",D:"Dampfnudel",E:"Eisbein",F:"Fondue",G:"Gulasch",H:"Hühnersuppe",I:"Insektenbratlinge",K:"Klöße",L:"Linsensuppe",M:"Minestrone",N:"Nudelsuppe",O:"Omelett",P:"Pommesfrites",R:"Rinderroulade",S:"Spätzle",T:"Tomatensuppe",U:"Ungarngulasch",V:"Vegetarisches",W:"Wurstsuppe",Z:"Zwiebelsuppe"}},
+  {c:"ein Saft",s:{A:"Apfelsaft",B:"Birnennektar",C:"Cranberrysaft",D:"Doppler",E:"Eistee",F:"Fruchtsaft",G:"Grapefruitsaft",H:"Himbeersaft",I:"Insektennektar",K:"Kakao",L:"Limonade",M:"Melonensaft",N:"Nektar",O:"Orangensaft",P:"Pflaumenmus",R:"Rhabarbersaft",S:"Saft",T:"Traubensaft",U:"Unverträglichkeit",V:"Verpackung",W:"Wasser",Z:"Zitronensaft"}},
+  {c:"etwas, das du in der öffentlichkeit bereust"},
+  {c:"etwas aus dem Chemieunterricht",s:{A:"Aspirin",B:"Benzol",C:"Cadmium",D:"Diamant",E:"Eisen",F:"Fleisch",G:"Glyzerin",H:"Helium",I:"Indigo",K:"Kochsalz",L:"Lithium",M:"Methan",N:"Natrium",O:"Ozon",P:"Phosphor",R:"Rubin",S:"Salpeter",T:"Tannin",U:"Uran",V:"Vanillin",W:"Wasser",Z:"Zink"}},
+  {c:"etwas, das piept",s:{A:"Akku",B:"Babyphone",C:null,D:"Dampfpfeife",E:null,F:"Funksender",G:"Garagentor",H:"Herdsirene",I:null,K:"Klingel",L:"Lichtschranke",M:"Melder",N:null,O:null,P:"Pfeife",R:"Rauchmelder",S:"Signalgeber",T:"Telefon",U:null,V:null,W:"Warner",Z:"Zahnbürste"}},
+  {c:"ein Talent, das du gern hättest"},
+  {c:"etwas, das teurer geworden ist"},
+  {c:"ein Monat",s:{A:"April",B:null,C:null,D:"Dezember",E:null,F:"Februar",G:null,H:null,I:null,K:null,L:null,M:"Mai",N:"November",O:null,P:null,R:null,S:null,T:null,U:null,V:null,W:null,Z:null}},
+  {c:"ein kleidungsstück für den winter",s:{A:"Anorak",B:"Berliner",C:"Cachemirpullover",D:"Daunenjacke",E:"Earmuffs",F:"Fellmantel",G:"Gilet",H:"Handschuhe",I:null,K:"Kapuzenjacke",L:"Lederjacke",M:"Mütze",N:"Nylonjacke",O:"Overcoat",P:"Pullover",R:"Regenmantel",S:"Schal",T:"Trenchcoat",U:"Unterhemd",V:"Verdunkler",W:"Wolljacke",Z:"Zwiebelkleidung"}},
+  {c:"ein geheimnis, das du in der schule nie erzählt hast"},
+  {c:"eine schlechte Idee, die trotzdem Spaß macht"},
+  {c:"etwas, das immer verloren geht"},
+  {c:"eine Ausrede, um zu spät zu kommen"},
+  {c:"ein Gesetz, das du abschaffen würdest"},
+  {c:"ein fahrzeug auf der straße",s:{A:"Ambulanz",B:"Bus",C:"Cabrio",D:"Draisine",E:"E-Auto",F:"Fahrrad",G:"Golf",H:"Helikopter",I:null,K:"Kleinbus",L:"LKW",M:"Motorrad",N:null,O:"Oldtimer",P:"Pkw",R:"Roller",S:"Schlepper",T:"Taxi",U:"Unimog",V:"Van",W:"Wagen",Z:"Zug"}},
+  {c:"eine Serie",s:{A:"Ally McBeal",B:"Breaking Bad",C:"Chernobyl",D:"Dark",E:"EastEnders",F:"Friends",G:"Game of Thrones",H:"How I Met Your Mother",I:"Inbetweeners",K:"Kleo",L:"Lost",M:"M*A*S*H",N:"Neon Genesis Evangelion",O:"One Piece",P:"Peaky Blinders",R:"Rick and Morty",S:"Stranger Things",T:"The Office",U:"Ugly Betty",V:"Verbotene Liebe",W:"Westworld",Z:"Zack Snyder's Justice League"}},
+  {c:"ein Horrorfilm",s:{A:"Amityville",B:"Blair Witch",C:"Conjuring",D:"Donnie Darko",E:"Exorcist",F:"Friday the 13th",G:"Get Out",H:"Halloween",I:"Invasion",K:"King Kong",L:"Leprechaun",M:"Midsommar",N:"Nightmare",O:"Omen",P:"Pet Sematary",R:"Resident Evil",S:"Shining",T:"The Ring",U:"Us",V:"Virus",W:"Witch",Z:"Zombie"}},
+  {c:"etwas, das du an anderen nervig findest"},
+  {c:"etwas, das du gerade eigentlich tun solltest"},
+  {c:"etwas, das man reparieren muss",s:{A:"Abfluss",B:"Batterie",C:"Computer",D:"Dach",E:"Elektrogerät",F:"Fahrrad",G:"Gartenzaun",H:"Heizung",I:null,K:"Kühlschrank",L:"Leitung",M:"Motor",N:"Nasenklammer",O:null,P:"Pflaster",R:"Roboter",S:"Schlauch",T:"Toilette",U:null,V:"Ventil",W:"Wäscheleine",Z:"Zaun"}},
+  {c:"ein Fluss in Deutschland",s:{A:"Aare",B:"Blaue",C:"Cottbuser Fließ",D:"Donau",E:"Ems",F:"Fulda",G:"Glan",H:"Havel",I:"Isar",K:"Kamp",L:"Lahn",M:"Main",N:"Neckar",O:"Oder",P:"Pegnitz",R:"Rhine",S:"Spree",T:"Thaya",U:"Unstrut",V:"Vechte",W:"Weser",Z:"Zeitz"}},
+  {c:"ein*e Rapper*in",s:{A:"Apache 200",B:"Bushido",C:"Casper",D:"Dendemann",E:"Eko Fresh",F:"Fler",G:"Gzuz",H:"Havoc",I:null,K:"Kool Savas",L:"Ludacris",M:"Max Herre",N:"Nimo",O:"Okah",P:"Prinz Pi",R:"Raggy",S:"Sido",T:"Trettmann",U:null,V:null,W:"Wiz Khalifa",Z:"Zugezogen Maskulin"}},
+  {c:"etwas zum Aufhängen",s:{A:"Abstellraum",B:"Baum",C:"Chiffoniere",D:"Drahtseil",E:"Eichenholz",F:"Fahnenstange",G:"Gardine",H:"Hakenleiste",I:null,K:"Kleiderhaken",L:"Leiter",M:"Maueranker",N:"Nagelbrett",O:"Obstbaum",P:"Pfosten",R:"Regal",S:"Schrank",T:"Türgriff",U:"Umhang",V:"Vorhang",W:"Wäscheklammern",Z:"Zaunpfahl"}},
+  {c:"ein Kompliment, das eigentlich keins ist"},
+  {c:"eine deutsche Stadt",s:{A:"Aachen",B:"Berlin",C:"Cologne",D:"Dresden",E:"Erfurt",F:"Frankfurt",G:"Göttingen",H:"Hamburg",I:null,K:"Köln",L:"Leipzig",M:"München",N:"Nürnberg",O:"Offenburg",P:"Potsdam",R:"Regensburg",S:"Stuttgart",T:"Trier",U:"Ulm",V:null,W:"Weimar",Z:"Zürich"}},
+  {c:"eine Währung",s:{A:"Argentinischer Peso",B:"Baht",C:"Chilenischer Peso",D:"Dinar",E:"Euro",F:"Franc",G:"Gulden",H:"Hrywnja",I:"Inari",K:"Krone",L:"Lira",M:"Mark",N:"Naira",O:"Ouguiya",P:"Pfund",R:"Real",S:"Shekel",T:"Taka",U:"Usd",V:null,W:null,Z:"Zloty"}},
+  {c:"ein beruf im gesundheitswesen",s:{A:"Anästhesist",B:"Biologe",C:null,D:"Dentist",E:"Erzieher",F:"Friseur",G:"Gärtner",H:"Hebamme",I:"Ingenieur",K:"Koch",L:"Lehrer",M:"Mechaniker",N:null,O:null,P:"Polizist",R:"Rechtsanwalt",S:"Schreiner",T:"Techniker",U:null,V:"Verkäufer",W:"Wirt",Z:"Zimmerer"}},
+  {c:"etwas, das nur Katzenbesitzer kennen"},
+  {c:"einen Neujahrsvorsatz, den keiner durchhält"},
+  {c:"ein Fast Food",s:{A:"Apfelkuchen",B:"Bratwurst",C:"Cocktail",D:"Döner",E:"Eisbecher",F:"Frikadelle",G:"Grünkohl",H:"Hamburger",I:null,K:"Käsebrötchen",L:"Lachs",M:"Maultasche",N:null,O:"Obstsalat",P:"Pizza",R:"Roulade",S:"Spätzle",T:"Tiramisu",U:"Ungarisch",V:"Vanilleeis",W:"Waffel",Z:"Zwiebelkuchen"}},
+  {c:"einen film-titel, den du falsch zitierst"},
+  {c:"etwas Buntes",s:{A:"Apfel",B:"Blume",C:"Cocktail",D:"Diamant",E:"Erdbeere",F:"Flieder",G:"Giraffe",H:"Himbeere",I:"Igel",K:"Kirsche",L:"Lachs",M:"Mohn",N:"Nebel",O:"Orange",P:"Pfingstrose",R:"Rose",S:"Stern",T:"Tulpe",U:"Uhu",V:"Veilchen",W:"Wolke",Z:"Zebra"}},
+  {c:"eine Person, mit der du gern essen gehen würdest"},
+  {c:"etwas in der Schule",s:{A:"Aufgabe",B:"Bücherei",C:"Computer",D:"Diktat",E:"Englisch",F:"Fachbuch",G:"Grundschule",H:"Heft",I:"Informatik",K:"Klassenarbeit",L:"Lehrer",M:"Mathe",N:"Note",O:"Offene Tür",P:"Pausenhof",R:"Rechtschreibung",S:"Schulbus",T:"Tafel",U:"Unterricht",V:"Verzeichnis",W:"Wörterbuch",Z:"Zeugnis"}},
+  {c:"ein Nachname",s:{A:"Adolf",B:"Beck",C:"Claus",D:"Dietrich",E:"Engel",F:"Fischer",G:"Graf",H:"Hahn",I:null,K:"Klein",L:"Lehmann",M:"Müller",N:"Neumann",O:"Otto",P:"Peters",R:"Reuter",S:"Schmidt",T:"Thomas",U:null,V:"Voigt",W:"Weber",Z:"Zimmermann"}},
+  {c:"etwas, das du nie wieder tun würdest"},
+  {c:"etwas, das nach 22 Uhr passiert"},
+  {c:"etwas, das man zum essen isst",s:{A:"Apfel",B:"Banane",C:"Couscous",D:"Dattel",E:"Erdbeere",F:"Fisch",G:"Gurke",H:"Himbeere",I:null,K:"Kartoffel",L:"Lachs",M:"Möhre",N:"Nuss",O:"Orange",P:"Paprika",R:"Reis",S:"Salat",T:"Tomate",U:null,V:"Vanille",W:"Wurst",Z:"Zitrone"}},
+  {c:"etwas, das im Kühlschrank vergammelt"},
+  {c:"ein Frühstück",s:{A:"Apfel",B:"Brötchen",C:"Cappuccino",D:"Dattel",E:"Ei",F:"Frucht",G:"Gurke",H:"Honig",I:"Ingwer",K:"Käse",L:"Lachs",M:"Marmelade",N:"Nuss",O:"Orange",P:"Pommes",R:"Rührei",S:"Saft",T:"Tee",U:"Ungarischer Speck",V:"Vanille",W:"Wurst",Z:"Zwiebel"}},
+  {c:"etwas mit Schokolade",s:{A:"Alpenmilch",B:"Babypulver",C:"Chocolat",D:"Donnerstags",E:"Erdnuss",F:"Fruchtstück",G:"Ganache",H:"Haselnuss",I:"Inka",K:"Kakao",L:"Lindt",M:"Marzipan",N:"Nougat",O:"Orangenlikör",P:"Praliné",R:"Riegel",S:"Schoko",T:"Trüffel",U:"Unika",V:"Vanille",W:"Waffel",Z:"Zartbitter"}},
+  {c:"etwas, das du bereust"},
+  {c:"einen Gast-Typ auf jeder Party"},
+  {c:"etwas mit Bildschirm",s:{A:"Android",B:"Bildschirm",C:"Chrome",D:"Display",E:"Edge",F:"Firefox",G:"Gameboy",H:"Handy",I:"iPhone",K:"Keyboard",L:"Laptop",M:"Monitor",N:"Notebook",O:"Opera",P:"PlayStation",R:"Router",S:"Smartphone",T:"Tablet",U:"USB",V:"Video",W:"Webcam",Z:"Zoom"}},
+  {c:"eine Spielkonsole",s:{A:"Atari",B:"Brickbreaker",C:"Commodore",D:"Dreamcast",E:"Ersatzteil",F:"Fernseher",G:"Gameboy",H:"Handheld",I:"Infrarot",K:"Konsole",L:"Laptop",M:"Macintosh",N:"Nintendo",O:"Orbital",P:"PlayStation",R:"Retro",S:"Switch",T:"Tetris",U:"Uhr",V:"Virtual",W:"Wii",Z:"Zapper"}},
+  {c:"etwas im Wohnzimmer",s:{A:"Abdeckung",B:"Boden",C:"Couch",D:"Decke",E:"Ecke",F:"Fernseher",G:"Gartenstuhl",H:"Hocker",I:null,K:"Kissen",L:"Lampe",M:"Möbel",N:"Nische",O:"Ofen",P:"Polster",R:"Regal",S:"Sofa",T:"Tisch",U:"Untersitz",V:"Vitrine",W:"Wandschmuck",Z:"Zeitung"}},
+  {c:"ein kaltes Land",s:{A:"Antarktis",B:"Bulgarien",C:"China",D:"Deutschland",E:"Estland",F:"Finnland",G:"Griechenland",H:"Holland",I:"Island",K:"Kanada",L:"Litauen",M:"Moldawien",N:"Norwegen",O:"Österreich",P:"Polen",R:"Russland",S:"Schweden",T:"Tschechien",U:"Ungarn",V:"Vatikanstadt",W:null,Z:"Zypern"}},
+  {c:"einen peinlichen Spitznamen"},
+  {c:"ein Dinosaurier",s:{A:"Allosaurus",B:"Brachiosaurus",C:"Compsognathus",D:"Dinosaurier",E:"Einiosaurus",F:"Futalognkosaurus",G:"Gallimimus",H:"Herrerasaurus",I:"Iguanodon",K:"Kentrosaurus",L:"Lambeosaurus",M:"Mamenchisaurus",N:"Nasutoceratops",O:"Oviraptor",P:"Pteranodon",R:"Rhabdodon",S:"Stegosaurus",T:"Tyrannosaurus",U:"Ultrasaurus",V:"Velociraptor",W:"Wuerhosaurus",Z:"Zuniceratops"}},
+  {c:"ein Getränk",s:{A:"Apfelsaft",B:"Bier",C:"Coca-Cola",D:"Doppelter Espresso",E:"Eistee",F:"Fanta",G:"Gin Tonic",H:"Heidelbeersaft",I:"Irish Coffee",K:"Kaffee",L:"Limonade",M:"Milch",N:"Nektar",O:"Orangensaft",P:"Pulverlimonade",R:"Rotwein",S:"Schorle",T:"Tee",U:"Uva-Saft",V:"Vodka",W:"Wein",Z:"Zitronensaft"}},
+  {c:"ein Bundesland",s:{A:null,B:"Berlin",C:null,D:"Dresden",E:null,F:null,G:null,H:"Hamburg",I:null,K:"Kiel",L:"Ludwigshafen",M:"München",N:"Neubrandenburg",O:null,P:"Potsdam",R:null,S:"Stuttgart",T:null,U:null,V:null,W:"Weimar",Z:null}},
+  {c:"eine Disney-Figur",s:{A:"Aladdin",B:"Bambi",C:"Cinderella",D:"Dumbo",E:"Elsa",F:"Fifi",G:"Gaston",H:"Hercules",I:null,K:"Kael",L:"Lilo",M:"Mickey Mouse",N:"Nemo",O:"Olaf",P:"Pumba",R:"Rapunzel",S:"Simba",T:"Tarzan",U:null,V:"Veronica",W:"Winnie Puuh",Z:"Zazu"}},
+  {c:"einen Grund, das Sofa nicht zu verlassen"},
+  {c:"ein giftiges Tier",s:{A:"Aaskäfer",B:"Bienenwespenspinner",C:null,D:"Dornenzitteraas",E:"Echsenotter",F:"Fischotter",G:"Giftnatter",H:"Hornviper",I:null,K:"Kobra",L:"Lachsschnepfe",M:"Mondfisch",N:"Natter",O:"Ohrwurm",P:"Pfeilgiftfrosch",R:"Rotschwanzskorpion",S:"Skorpion",T:"Tausendfüßer",U:null,V:"Vipern",W:"Wespe",Z:"Zauneidechse"}},
+  {c:"einen Trend, den du nie verstanden hast"},
+  {c:"etwas Hartes",s:{A:"Anker",B:"Beton",C:"Chrom",D:"Diamant",E:"Eisen",F:"Fels",G:"Granit",H:"Hammerschlag",I:null,K:"Kiesel",L:"Lehm",M:"Marmor",N:"Nadel",O:"Obsidian",P:"Platzpatrone",R:"Rauch",S:"Stahl",T:"Teer",U:null,V:"Vulkanasche",W:"Wasserstein",Z:"Zement"}},
+  {c:"ein Milchprodukt",s:{A:"Abmilch",B:"Butter",C:"Creme Fraiche",D:"Doppelrahmfrischkäse",E:"Eiscreme",F:"Frischkäse",G:"Gouda",H:"Hüttenkäse",I:null,K:"Kefir",L:"Leberkäse",M:"Magerquark",N:"Niederrheiner Frischkäse",O:"Obers",P:"Pannerotta",R:"Reibekäse",S:"Schmand",T:"Topfen",U:"Urquell Joghurt",V:"Vanillepuddingpulver",W:"Weißkäse",Z:"Ziegenmilch"}},
+  {c:"ein Bauernhoftier",s:{A:"Affe",B:"Bär",C:"Camel",D:"Dachs",E:"Eichhörnchen",F:"Fuchs",G:"Gans",H:"Hase",I:null,K:"Kuh",L:"Lamm",M:"Maus",N:null,O:"Ochse",P:"Pferd",R:"Rind",S:"Schwein",T:null,U:null,V:"Vogel",W:"Wolf",Z:"Ziege"}},
+  {c:"ein Heilkraut",s:{A:"Ackerschachtelhalm",B:"Baldrian",C:"Camomille",D:"Dill",E:"Echtes Johanniskraut",F:"Fenchel",G:"Ginseng",H:"Holunder",I:"Iris",K:"Kamille",L:"Lavendel",M:"Melisse",N:"Nadelholz",O:"Oregano",P:"Pfefferminze",R:"Rosen",S:"Salbei",T:"Thymian",U:"Unkraut",V:"Valeriana",W:"Wacholder",Z:"Zitronenmelisse"}},
+  {c:"ein Sport",s:{A:"American Football",B:"Basketball",C:"Cricket",D:"Darts",E:null,F:"Fußball",G:"Golf",H:"Handball",I:null,K:"Klettern",L:"Leichtathletik",M:"Motorradfahren",N:null,O:"Olympische Spiele",P:"Polo",R:"Rugby",S:"Schwimmen",T:"Tennis",U:null,V:null,W:null,Z:"Zweierbob"}},
+  {c:"ein Insekt",s:{A:"Ameise",B:"Biene",C:"Cockroach",D:"Drohne",E:"Erdkaefer",F:"Fliege",G:"Grafik",H:"Heuschrecke",I:"Insekt",K:"Kaefer",L:"Libelle",M:"Motte",N:"Nashornkaefer",O:"Ohrwurm",P:"Puppe",R:"Raupen",S:"Spinne",T:"Termiten",U:"Urzeiten",V:"Vogelspinnen",W:"Wanzen",Z:"Zikaden"}},
+  {c:"eine Nudelsorte",s:{A:"Apfelkümmel-Nudeln",B:"Bandnudeln",C:"Cannelloni",D:"Dinkel-Ei-Nudeln",E:"Eiernudeln",F:"Fusilli",G:"Gnocchi",H:"Hühner-Ei-Nudeln",I:null,K:"Käse-Spaghetti",L:"Lasagne",M:"Makaroni",N:"Nudeln",O:"Orzo",P:"Penne",R:"Ravioli",S:"Spaghetti",T:"Tagliatelle",U:"Udon",V:null,W:"Waffennudeln",Z:"Zellnudel"}},
+  {c:"eine Streaming-Serie",s:{A:"Ally",B:"Black Mirror",C:"Chernobyl",D:"Dark",E:"Euphoria",F:"Friends",G:"Game of Thrones",H:"House of the Dragon",I:"Inception",K:"Kampfschweine",L:"Locke & Key",M:"Money Heist",N:"Narcos",O:"One Piece",P:"Peaky Blinders",R:"Rick and Morty",S:"Stranger Things",T:"The Witcher",U:"Umbrella Academy",V:"Vikings",W:"Westworld",Z:"ZeroZeroZero"}},
+  {c:"ein Nadelbaum",s:{A:"Ahorn",B:"Birke",C:"Cedre",D:"Douglasie",E:"Eiche",F:"Fichte",G:"Ginkgo",H:"Hemlocktanne",I:"Ilex",K:"Kiefer",L:"Lärche",M:"Mammutbaum",N:"Nadelbaum",O:"Olivenbaum",P:"Pinie",R:"Rotbuche",S:"Spruce",T:"Tanne",U:"Ulme",V:"Vogelbeere",W:"Weide",Z:"Zypresse"}},
+  {c:"ein Spielzeug",s:{A:"Auto",B:"Ball",C:"Computer",D:"Drachen",E:"Eisenbahn",F:"Fahrrad",G:"Gitarre",H:"Holzpuppe",I:null,K:"Knete",L:"Lego",M:"Magnet",N:null,O:null,P:"Puppe",R:"Roboter",S:"Schere",T:"Tablet",U:null,V:"Vogelhaus",W:"Wackelpuzzle",Z:"Zauberstab"}},
+  {c:"ein Gebirge",s:{A:"Alpen",B:"Berg",C:"Caucasus",D:"Donnerberg",E:"Eifel",F:"Fichtelgebirge",G:"Gau",H:"Harz",I:"Inselberg",K:"Kaisergebirge",L:"Lausitzer Gebirge",M:"Mittelgebirge",N:"Nevado",O:"Odenwald",P:"Pindus",R:"Rhön",S:"Schwarzwald",T:"Taunus",U:"Urals",V:"Vogelsberg",W:"Westerwald",Z:"Zillertal"}},
+  {c:"einen ort, an dem du dich sofort wohlfühlst"},
+  {c:"ein Wassersport",s:{A:"Aquathlon",B:"Bauchschwimmen",C:"Canoeing",D:"Drachenboot",E:null,F:"Flossenschwimmen",G:"Golfbuggy",H:"Hochseesurfen",I:null,K:"Kanu",L:"Luftmatratze",M:"Motorboot",N:null,O:"Outrigger",P:"Paddel",R:"Ruderboot",S:"Surfen",T:"Tauchen",U:"Unterwasserfotografie",V:"Verkehrsbootsfahrt",W:"Windsurfen",Z:"Zugvogel"}},
+  {c:"ein*e Tennisspieler*in",s:{A:"Alexander Zverev",B:"Boris Becker",C:"Caroline Wozniacki",D:"Dominic Thiem",E:"Elena Rybakina",F:"Felix Auger-Aliassime",G:"Garbiñe Muguruza",H:"Holger Rune",I:"Iga Świątek",K:"Karen Khachanov",L:"Lleyton Hewitt",M:"Marina Erakovic",N:"Novak Djokovic",O:"Ons Jabeur",P:"Petra Kvitova",R:"Roger Federer",S:"Stefanos Tsitsipas",T:"Taylor Fritz",U:"Ugo Humbert",V:"Victoria Azarenka",W:"Wang Xinyu",Z:"Zhang Shuai"}},
+  {c:"ein See",s:{A:"Ammersee",B:"Bodensee",C:"Chiemsee",D:"Dümmer See",E:"Edersee",F:"Feldsee",G:"Greifensee",H:"Haff",I:null,K:"Königssee",L:"Lechsee",M:"Müritz",N:"Neusiedler See",O:"Obersee",P:"Plöner See",R:"Rursee",S:"Starnberger See",T:"Tegernsee",U:null,V:null,W:"Wörthersee",Z:null}},
+  {c:"einen Satz, der jedes Gespräch beendet"},
+  {c:"etwas auf dem Schreibtisch",s:{A:"Aktenordner",B:"Briefbeschwerer",C:"Computer",D:"Dokument",E:"Etui",F:"Füller",G:"Grafikkarte",H:"Heftklammer",I:"Internet",K:"Klemme",L:"Laptop",M:"Maus",N:"Notizblock",O:"Ordner",P:"Papierkorb",R:"Regal",S:"Stift",T:"Tastatur",U:"Umschlag",V:"Verzeichnis",W:"Wattestäbchen",Z:"Zeitung"}},
+  {c:"eine Sache, die früher besser war"},
+  {c:"ein US-Bundesstaat",s:{A:"Alabama",B:null,C:"Colorado",D:"Delaware",E:null,F:null,G:"Georgia",H:null,I:"Illinois",K:"Kansas",L:"Louisiana",M:"Maryland",N:"New York",O:"Ohio",P:"Pennsylvania",R:"Rhode Island",S:"South Carolina",T:"Texas",U:null,V:"Virginia",W:"Washington",Z:null}},
+  {c:"ein Sternzeichen",s:{A:null,B:null,C:null,D:null,E:null,F:null,G:null,H:null,I:null,K:null,L:null,M:null,N:null,O:null,P:null,R:null,S:null,T:null,U:null,V:null,W:null,Z:null}},
+  {c:"etwas, das die Schule dir nie beigebracht hat"},
+  {c:"eine peinliche Sache aus der Schulzeit"},
+  {c:"eine gewohnheit, die deine freunde nervt"},
+  {c:"einen Film-Titel, den es geben müsste"},
+  {c:"etwas, das man sagt, wenn man keine Ahnung hat"},
+  {c:"ein Guilty Pleasure"},
+  {c:"ein Küchengerät",s:{A:"Abtropfschale",B:"Bratpfanne",C:"Cremesplitter",D:"Dampfgarer",E:"Eierkocher",F:"Fleischwolf",G:"Gefriertruhe",H:"Heißluftfritteuse",I:null,K:"Kochtopf",L:"Löffel",M:"Mixstab",N:"Nudelholz",O:"Ofenblech",P:"Pfanne",R:"Reibe",S:"Sieve",T:"Teller",U:"Untersetzer",V:"Vakuumierer",W:"Waffeleisen",Z:"Zitruspresse"}},
+  {c:"ein Klischee über Deutsche"},
+  {c:"ein Zeichentrick-Held",s:{A:"Astro Boy",B:"Batman",C:"Casper",D:"Daffy Duck",E:"Elsa",F:"Felix",G:"Goofy",H:"Hase",I:null,K:"Kim Possible",L:"Lilo",M:"Micky Maus",N:"Nemo",O:"Obelix",P:"Popeye",R:"Rapunzel",S:"SpongeBob",T:"Tom",U:null,V:"Veronica",W:"Winnie",Z:"Zorro"}},
+  {c:"eine Sportart ohne Ball",s:{A:"Angeln",B:"Boxen",C:"Curling",D:"Degenfechten",E:"Eishockey",F:"Fechten",G:"Gewichtheben",H:"Handball",I:null,K:"Kanu",L:"Leichtathletik",M:"Motorcross",N:null,O:"Orienteering",P:"Polo",R:"Reiten",S:"Skifahren",T:"Taekwondo",U:"Unihockey",V:"Volleyball",W:"Windsurfen",Z:"Zumba"}},
+  {c:"eine gemüseart",s:{A:"Artischocke",B:"Brokkoli",C:"Chili",D:"Dill",E:"Erdapfel",F:"Fenchel",G:"Gurke",H:null,I:null,K:"Kohlrabi",L:"Lauch",M:"Mais",N:"Nachtshadow",O:"Oliven",P:"Paprika",R:"Radieschen",S:"Spinat",T:"Tomate",U:null,V:null,W:"Weißkohl",Z:"Zwiebel"}},
+  {c:"eine Filmfigur",s:{A:"Astroboy",B:"Batman",C:"Charlie Brown",D:"Donkey",E:"E.T.",F:"Frodo Beutlin",G:"Gandalf",H:"Harry Potter",I:"Indiana Jones",K:"Kiki",L:"Lilo",M:"Mickey Mouse",N:"Neo",O:"Obi-Wan Kenobi",P:"Peter Pan",R:"R2-D2",S:"Sherlock Holmes",T:"Totoro",U:null,V:"Voldemort",W:"Woody",Z:"Zorro"}},
+  {c:"ein Obst",s:{A:"Apfel",B:"Banane",C:"Clementine",D:"Dattel",E:"Erdbeere",F:"Feige",G:"Granatapfel",H:"Himbeere",I:null,K:"Kiwi",L:"Limone",M:"Mango",N:"Nektarine",O:"Orange",P:"Pfirsich",R:"Rebe",S:"Stachelbeere",T:"Traube",U:"Ugli-Frucht",V:"Vanille",W:"Wassermelone",Z:"Zitrone"}},
+  {c:"etwas, das man im urlaub mitnimmt",s:{A:"Anstecknadel",B:"Badehandtuch",C:"Camera",D:"Duschgel",E:"Essbesteck",F:"Fahrrad",G:"Geldbeutel",H:"Handy",I:null,K:"Koffer",L:"Laptop",M:"Mappe",N:"Nagelknipser",O:"Outdoor-Jacke",P:"Passfoto",R:"Reiseführer",S:"Schwimmbrille",T:"Taschentuch",U:"Unterwäsche",V:"Verpflegung",W:"Wanderstock",Z:"Zahnbürste"}},
+  {c:"ein naturphänomen am himmel",s:{A:"Aurora",B:"Bogen",C:"Comet",D:"Dämmerung",E:"Eclipse",F:"Föhn",G:"Gewitter",H:"Himmel",I:null,K:"Komet",L:"Lichtbogen",M:"Mondfinsternis",N:"Nebel",O:"Orion",P:"Planet",R:"Regenbogen",S:"Sternschnuppe",T:"Thermik",U:null,V:"Vulkanasche",W:"Wind",Z:"Zodiakallicht"}},
+  {c:"etwas aus Plastik",s:{A:"Abfalleimer",B:"Bratpfanne",C:"CD-Hülle",D:"Duschvorhang",E:"Eisbeutel",F:"Fön",G:"Gartenstuhl",H:"Handtuchhalter",I:null,K:"Kühlschrank",L:"Löffel",M:"Müllsack",N:null,O:"Orangensaftbecher",P:"Plastikbeutel",R:"Regenschirm",S:"Schaumstoffmatte",T:"Tasse",U:"Unterlage",V:"Vase",W:"Wattebausch",Z:"Zahnbürste"}},
+  {c:"ein Fingerfood",s:{A:"Apfelchips",B:"Bruschetta",C:"Carpaccio",D:"Dönerbrot",E:"Eierkuchenrollen",F:"Frikadellen",G:"Gurkensandwiches",H:"Hähnchenspieße",I:null,K:"Käsestäbchen",L:"Lachsrouladen",M:"Mozzarellastäbchen",N:"Nussriegel",O:"Oliven",P:"Pasta-Cupcakes",R:"Räucherlachs-Röllchen",S:"Sushi-Rollen",T:"Teigtaschen",U:null,V:"Vegetarische-Wrap-Sticks",W:"Wurstfinger",Z:"Zucchini-Fritotten"}},
+  {c:"einen song, den du heimlich im auto mitsingst"},
+  {c:"ein Kinderlied",s:{A:"Alle Vögel sind schon da",B:"Bruder Jakob",C:"Cäcilie",D:"Das ist ein Lied aus Bayern",E:"Ein Männlein steht im Walde",F:"Fuchs, du hast die Gans gestohlen",G:"Guten Morgen, Sonnenschein",H:"Heute singen wir ein Lied",I:null,K:"Kuckuck, der ruft aus dem Wald",L:"Lili Marleen",M:"Morgenluft",N:"Nachtlied",O:null,P:"Pünktchen und Anton",R:"Rollt ein Ball",S:"Schlaf, Kindlein schlaf",T:"Trala la lala",U:"Unter der Linden",V:"Vater, Vater, Vater",W:"Wir tanzen um den Maienbaum",Z:"Zehn kleine Negerlein"}},
+  {c:"einen Grund, eine Party früh zu verlassen"},
+  {c:"etwas, das auf der tafel geschrieben wird",s:{A:"Abkürzung",B:"Buchstabe",C:"Code",D:"Datum",E:"Ergebnis",F:"Formel",G:"Gleichung",H:"Hauptwort",I:"Index",K:"Kalk",L:"Liste",M:"Matrix",N:"Name",O:"Ordnung",P:"Punkt",R:"Rechnung",S:"Satz",T:"Tafel",U:"Überschrift",V:"Variable",W:"Wort",Z:"Zeichen"}},
+  {c:"etwas Warmes zum Anziehen",s:{A:"Anorak",B:"Baskenmütze",C:"Cardigan",D:"Daunenjacke",E:"Earmuffs",F:"Fleecejacke",G:"Gilet",H:"Handschuhe",I:null,K:"Kappe",L:"Leggings",M:"Mütze",N:"Nylonjacke",O:"Overalls",P:"Pullover",R:"Regenmantel",S:"Schal",T:"Trenchcoat",U:"Unterhemd",V:"Verpackung",W:"Wollpullover",Z:"Zeissler"}},
+  {c:"etwas zu essen",s:{A:"Apfel",B:"Banane",C:"Cocktail",D:"Dattel",E:"Erdbeere",F:"Fisch",G:"Gurke",H:"Himbeere",I:null,K:"Kartoffel",L:"Lachs",M:"Mango",N:"Nuss",O:"Orange",P:"Paprika",R:"Reis",S:"Salat",T:"Tomate",U:null,V:"Vanille",W:"Wurst",Z:"Zitrone"}},
+  {c:"ein Beruf",s:{A:"Arzt",B:"Bäcker",C:"Chemiker",D:"Dichter",E:"Erzieher",F:"Fotograf",G:"Gärtner",H:"Heizungsbauer",I:null,K:"Koch",L:"Lehrer",M:"Mechaniker",N:"Nagelschneider",O:null,P:"Polizist",R:"Rechtsanwalt",S:"Schreiner",T:"Tischler",U:"Uhrmacher",V:"Verkäufer",W:"Wirt",Z:"Zahnarzt"}},
+  {c:"ein Waschmittel",s:{A:"Ariel",B:null,C:"Comfort",D:"Dreft",E:"Ecover",F:"Fairy",G:"Gallus",H:"Henkel",I:null,K:"Kao",L:"Lenor",M:"Majestic",N:null,O:"OMO",P:"Persil",R:"Robbe",S:"Somat",T:"Tide",U:null,V:null,W:"Wega",Z:"Zwitschermann"}},
+  {c:"eine Brotsorte",s:{A:"Abendbrot",B:"Baguette",C:"Ciabatta",D:"Dinkelbrot",E:"Eierkuchenbrot",F:"Focaccia",G:"Gugelhupf",H:"Himbeerkuchenbrot",I:"Insektenbrot",K:"Knäckebrot",L:"Laugenbrötchen",M:"Mehrkornbrot",N:"Nussbrot",O:"Obstbrot",P:"Pumpernickel",R:"Roggenbrot",S:"Sauerteigbrot",T:"Teigtaschenbrot",U:"UnserBrot",V:"Vollkornbrot",W:"Weizenbrot",Z:"Zwieback"}},
+  {c:"einen Feiertag, den es geben sollte"},
+  {c:"etwas Kaltes",s:{A:"Alaska",B:"Berg",C:"Chaissoniere",D:"Dachschnee",E:"Eis",F:"Frost",G:"Gletscher",H:"Himbeereis",I:null,K:"Kühlschrank",L:"Luftballon (mit Helium)",M:"Matsch",N:"Nebel",O:"Obstkiste (kalt)",P:"Pfeife (kalter Zug)",R:"Reif",S:"Schnee",T:"Tiefkühltruhe",U:null,V:"Vulkan (Eis)",W:"Wasser (eisig)",Z:"Zapfanlage (kalt)"}},
+  {c:"ein Brettspiel",s:{A:"Aufgabe",B:"Brett",C:"Cartoon",D:"Damen",E:"Eiche",F:"Fuchs",G:"Gans",H:"Hund",I:"Igel",K:"Kartenspiel",L:"Lachs",M:"Maus",N:"Nuss",O:"Obst",P:"Papier",R:"Ratte",S:"Schwein",T:"Tee",U:"Uhr",V:"Vogel",W:"Wasser",Z:"Zebra"}},
+  {c:"etwas Heißes",s:{A:"Abendsonne",B:"Bratpfanne",C:"Chai",D:"Dampfbad",E:"Eierschale",F:"Föhn",G:"Grill",H:"Heizung",I:null,K:"Kamin",L:"Lava",M:"Mikrowelle",N:null,O:"Ofen",P:"Pfanne",R:"Reibeisen",S:"Suppe",T:"Tee",U:"Uhu",V:"Vulkan",W:"Wärmflasche",Z:"Zapfhahn"}},
+  {c:"ein Haushaltsgerät",s:{A:"Abzug",B:"Backofen",C:"Computer",D:"Dampfer",E:"Eisbereiter",F:"Fön",G:"Gefriertruhe",H:"Heizlüfter",I:null,K:"Kaffeemaschine",L:"Laptop",M:"Mikrowelle",N:null,O:"Ofen",P:"Pumpenstaubsauger",R:"Radio",S:"Spülmaschine",T:"Toaster",U:null,V:"Vakuumierer",W:"Waschmaschine",Z:"Zahnbürste"}},
+  {c:"ein*e Formel-1-Fahrer*in",s:{A:null,B:null,C:null,D:null,E:"Esteban Ocon",F:null,G:null,H:null,I:null,K:null,L:"Lewis Hamilton",M:"Max Verstappen",N:null,O:null,P:"Pierre Gasly",R:null,S:null,T:null,U:null,V:null,W:null,Z:null}},
+  {c:"etwas, das in jedem Meeting passiert"},
+  {c:"ein Talent, das völlig nutzlos ist"},
+  {c:"etwas, das in einer WG immer fehlt"},
+  {c:"ein Land in Asien",s:{A:"Afghanistan",B:"Bangladesch",C:"China",D:"Dschibuti",E:"Emirate",F:null,G:"Georgien",H:null,I:"Iran",K:"Kasachstan",L:"Laos",M:"Malaysia",N:"Nepal",O:"Oman",P:"Pakistan",R:"Russland",S:"Syrien",T:"Thailand",U:"Usbekistan",V:null,W:null,Z:null}},
+  {c:"ein Filmbösewicht",s:{A:"Alfred Pennyworth",B:"Bane",C:"Count Dracula",D:"Darth Vader",E:"Elsa Schiaparelli",F:"Frodo Beutlin",G:"Gollum",H:"Hannibal Lecter",I:null,K:"Kratos",L:"Loki",M:"Morgana le Fay",N:"Negan",O:"Oompa Loompa",P:"Pennywise",R:"Rorschach",S:"Sauron",T:"The Joker",U:null,V:"Voldemort",W:"Walter White",Z:"Zorro"}},
+  {c:"ein Baum",s:{A:"Ahorn",B:"Birke",C:"Cedar",D:"Douglasie",E:"Eiche",F:"Fichte",G:"Ginkgo",H:"Himbeere",I:"Ilex",K:"Kiefer",L:"Linde",M:"Mango",N:"Nussbaum",O:"Olivenbaum",P:"Pflaume",R:"Robinie",S:"Sakura",T:"Tanne",U:"Ulme",V:"Vegetabilien",W:"Weide",Z:"Zeder"}},
+  {c:"ein Nachttier",s:{A:"Adler",B:null,C:null,D:"Dachs",E:null,F:"Fuchs",G:"Gans",H:"Hase",I:"Insekt",K:"Katze",L:"Luchs",M:"Maus",N:"Nashorn",O:"Ozelot",P:"Puma",R:"Ratte",S:"Schaf",T:"Tiger",U:"Uhu",V:"Vogel",W:"Wolf",Z:"Zebra"}},
+  {c:"etwas, das leuchtet",s:{A:"Autoscheinwerfer",B:"Batterie",C:"Cocktailglas mit Leuchteffekt",D:"Dämmerungsschalter",E:"Energiesparlampe",F:"Fackel",G:"Glowstick",H:"Himmelskörper",I:null,K:"Kerze",L:"Lampe",M:"Mond",N:"Neonröhre",O:"Öllampe",P:"Parkleuchte",R:"Reflektor",S:"Stern",T:"Taschenlampe",U:null,V:null,W:"Weihnachtsbaumbeleuchtung",Z:"Zeisig"}},
+  {c:"ein Kampfsport",s:{A:"Aikido",B:"Boxen",C:"Capoeira",D:"Dschudo",E:null,F:"Freistilringen",G:"Grappling",H:"Hapkido",I:"Indo Silat",K:"Karate",L:"Lucha Libre",M:"Muay Thai",N:null,O:"Olympisches Ringen",P:"Pankration",R:"Ringen",S:"Sumo",T:"Taekwondo",U:null,V:null,W:null,Z:"Zumba Fitness (Kampfkunst-Elemente)"}},
+  {c:"etwas Rundes",s:{A:"Apfel",B:"Ball",C:"Cocktailglas",D:"Donut",E:null,F:"Fahrradreifen",G:"Glocke",H:"Hula-Hoop-Reifen",I:null,K:"Kugel",L:"Limonadenflasche",M:"Mond",N:null,O:"Orangensaftglas",P:"Pflaume",R:"Ring",S:"Sonne",T:"Teller",U:null,V:"Vase",W:"Wasserball",Z:"Zwiebel"}},
+  {c:"einen schlechten Namen für ein Haustier"},
+  {c:"etwas, das man falten kann",s:{A:"Aktenordner",B:"Brieftasche",C:"Cocktail Serviette",D:"Dose",E:"Eisenbahnfahrplan",F:"Faltboot",G:"Geldschein",H:"Handtuch",I:null,K:"Karton",L:"Laken",M:"Mappe",N:null,O:"Origami Figur",P:"Papierflieger",R:"Regenschirm",S:"Serviette",T:"Taschentuch",U:null,V:"Verpackung",W:"Wäscheklammern",Z:"Zeitung"}},
+  {c:"ein Wochentag",s:{A:"Abend",B:"Berliner",C:"Casanova",D:"Dienstag",E:"Eierkuchen",F:"Freitag",G:"Garten",H:"Hund",I:"Igel",K:"Katze",L:"Landschaft",M:"Montag",N:"Nacht",O:"Oktoberfest",P:"Pferd",R:"Regen",S:"Samstag",T:"Tag",U:"Uhr",V:"Vogel",W:"Wochentag",Z:"Zebra"}},
+  {c:"etwas im Auto",s:{A:"Airbag",B:"Beifahrer",C:"Cockpit",D:"Dachfenster",E:"Einparkhilfe",F:"Fahrradträger",G:"Gurt",H:"Heckklappe",I:null,K:"Kofferraum",L:"Lenkrad",M:"Motor",N:"Navi",O:null,P:"Parkplatz",R:"Reifen",S:"Sitz",T:"Tür",U:null,V:"Verdeck",W:"Wischer",Z:"Zündschlüssel"}},
+  {c:"ein Passwort, das viel zu viele benutzen"},
+  {c:"ein Gebirge in Europa",s:{A:"Alpen",B:"Balkan",C:"Cevennen",D:"Donaugebirge",E:"Eifel",F:"Fichtelgebirge",G:"Gros Morne",H:"Harz",I:null,K:"Karpaten",L:"Lech",M:"Mont Blanc",N:"Nevada",O:"Orjen",P:"Pindus",R:"Rhodopen",S:"Schwarzwald",T:"Tatra",U:null,V:"Vogesen",W:"Weißer Stein",Z:"Zillertal"}},
+  {c:"etwas, das dich sofort entspannt"},
+  {c:"ein Körperteil",s:{A:"Arm",B:"Bauch",C:"Chin",D:"Daumen",E:"Elle",F:"Fuß",G:"Genick",H:"Hals",I:"Iris",K:"Knie",L:"Leber",M:"Mund",N:"Nase",O:"Ohr",P:"Pulsader",R:"Rücken",S:"Schädel",T:null,U:"Uterus",V:"Vene",W:"Wirbel",Z:"Zunge"}},
+  {c:"ein Beruf auf dem Bau",s:{A:"Anstreicher",B:"Bauingenieur",C:null,D:"Dachdecker",E:"Elektriker",F:"Fliesenleger",G:"Gärtner",H:"Heizer",I:null,K:"Klempner",L:"Lackierer",M:"Maler",N:null,O:null,P:"Pfleger",R:"Rohrleger",S:"Schreiner",T:"Tischler",U:null,V:"Vorarbeiter",W:null,Z:"Zimmerer"}},
+  {c:"eine Biermarke",s:{A:"Alpirsbacher",B:"Beck's",C:"Cölner Hofbräu",D:"Duckstein",E:"Erdinger",F:"Fritzbrau",G:"Griesheimer",H:"Hasseröder",I:null,K:"Krombacher",L:"Licher",M:"Mecklenburger",N:null,O:null,P:"Pilsner Urquell",R:"Rothaus",S:"Spaten",T:null,U:null,V:null,W:"Weihenstephaner",Z:null}},
+  {c:"etwas, das man isst, wenn man traurig ist"},
+  {c:"ein Fußballverein",s:{A:"Arminia Bielefeld",B:"Borussia Dortmund",C:null,D:"Darmstadt 98",E:"Eintracht Braunschweig",F:"FC St. Pauli",G:"Greuther Fürth",H:"Hamburger SV",I:null,K:"Karlsruher SC",L:null,M:null,N:null,O:null,P:null,R:"RB Leipzig",S:"Schalke 04",T:"TSG 1899 Hoffenheim",U:null,V:null,W:null,Z:null}},
+  {c:"ein Spiel für den Kindergeburtstag",s:{A:"Abenteuer",B:"Ballon",C:"Campingzelt",D:"Drachen",E:"Eisbecher",F:"Fackel",G:"Gitarre",H:"Hund",I:"Igel",K:"Keks",L:"Lampe",M:"Maus",N:"Nacht",O:"Obst",P:"Puppe",R:"Roboter",S:"Schule",T:"Torte",U:"Uhr",V:"Vogel",W:"Wolke",Z:"Zebra"}},
+  {c:"ein Laden oder Geschäft",s:{A:"Apotheke",B:"Bäckerei",C:"Café",D:"Drogerie",E:"Elektromarkt",F:"Fleischerei",G:"Galerie",H:"Hotel",I:null,K:"Kaufhaus",L:"Laden",M:"Museum",N:null,O:null,P:"Parkplatz",R:"Restaurant",S:"Supermarkt",T:"Theater",U:null,V:"Verkaufsstelle",W:"Warenhaus",Z:"Zeitungskiosk"}},
+  {c:"etwas, das nervt, aber alle machen es"},
+  {c:"eine Weltstadt",s:{A:"Amsterdam",B:"Berlin",C:"Chicago",D:"Dubai",E:"Essen",F:"Frankfurt",G:"Glasgow",H:"Hamburg",I:"Istanbul",K:"Kairo",L:"London",M:"Madrid",N:"New York",O:"Oslo",P:"Paris",R:"Rom",S:"Stuttgart",T:"Tokio",U:"Ulaanbaatar",V:"Venedig",W:"Wien",Z:"Zürich"}},
+  {c:"ein Werkzeug",s:{A:"Aktenhefter",B:"Bohrer",C:"Cutter",D:"Drahtzieher",E:"Eisen",F:"Feile",G:null,H:"Hobel",I:null,K:null,L:"Lochsäge",M:"Meißel",N:null,O:null,P:"Pinzette",R:"Reißzirkel",S:"Säge",T:null,U:null,V:"Visier",W:"Wasserwaage",Z:"Zange"}},
+  {c:"einen Ort, an dem du gerade lieber wärst"},
+  {c:"einen Grund, das Bett heute nicht zu verlassen"},
+  {c:"etwas im Keller",s:{A:"Abstellraum",B:"Brennspiritus",C:"Chemikalie",D:"Drahtseilzug",E:"Erdbeerlikör",F:"Fassdeckel",G:"Gartenzaun",H:"Holzkiste",I:null,K:"Kellerwand",L:"Lagerregal",M:"Mauerwerk",N:"Nagelbrett",O:"Ölkanne",P:"Pumpenanlage",R:"Rauchmelder",S:"Steuerkabel",T:"Trockenmittel",U:null,V:"Verpackungsmaterial",W:"Wasserhahn",Z:"Zementboden"}},
+  {c:"ein Beruf mit Uniform",s:{A:"Arzt",B:"Bäcker",C:"Cocktailkellner",D:"Diplomat",E:"Eisenbahner",F:"Feuerwehrmann",G:"Gendarm",H:"Helfer",I:null,K:"Koch",L:"Lehrer",M:"Maler",N:"Nurse",O:"Offizier",P:"Polizist",R:"Rentner",S:"Soldat",T:"Taxifahrer",U:null,V:"Verkaufer",W:"Wächter",Z:"Zollbeamter"}},
+  {c:"eine Streitfrage beim Essen"},
+  {c:"eine figur in einem märchen",s:{A:"Aschenputtel",B:"Brüderchen und Schwesterchen",C:"Cinderella",D:"Dornröschen",E:"Elsa",F:"Froschkönig",G:"Grimm",H:"Hänsel und Gretel",I:"Irmelin",K:"Königssohn",L:"Loreley",M:"Märchenprinzessin",N:"Nils Holgersson",O:"Oma",P:"Petersilie",R:"Rotkäppchen",S:"Schneewittchen",T:"Tischlein deck dich",U:"Underscore",V:"Vogel",W:"Waldemar",Z:"Zauberlehrling"}},
+  {c:"ein elektrisches Gerät",s:{A:"Aspirator",B:"Booster",C:"Computer",D:"Dampfer",E:"Eisenbahner",F:"Fön",G:"Gitarrenverstärker",H:"Heizlüfter",I:"Induktionsherd",K:"Kaffeemaschine",L:"Laptop",M:"Mikrowelle",N:"Nähmaschine",O:"Ofen",P:"Plug-in-Ladegerät",R:"Radio",S:"Staubsauger",T:"Toaster",U:"Unterputzschalter",V:"Verstärker",W:"Wärmepumpe",Z:"Zahnbürste"}},
+  {c:"ein Amphibium",s:{A:"Aal",B:"Bauchredner",C:"Chamäleon",D:"Dornhai",E:"Eidechse",F:"Frosch",G:"Giraffe",H:"Hase",I:"Igel",K:"Krokodil",L:"Lachs",M:"Maus",N:"Nashorn",O:"Opossum",P:"Pinguin",R:"Reh",S:"Schildkröte",T:"Tintenfisch",U:"Uhu",V:"Vogel",W:"Wal",Z:"Zebra"}},
+  {c:"ein*e Politiker*in",s:{A:"Angela Merkel",B:"Boris Becker",C:"Clemens Forster",D:"Daniel Günther",E:"Eva Högl",F:"Friedrich Merz",G:"Gabriele Heinen-Kljajić",H:"Hendrik Wüst",I:null,K:"Kai Wegner",L:"Lars Klingbeil",M:"Manuela Schwesig",N:"Nina Warken",O:"Olaf Scholz",P:"Philipp Amthor",R:"Robert Habeck",S:"Saskia Esken",T:"Thomas de Maizière",U:null,V:"Volker Wissing",W:"Wolfgang Schäuble",Z:"Zaklin Nastic"}},
+  {c:"etwas im Garten",s:{A:"Ahorn",B:"Blumenvase",C:"Clematis",D:"Dachziegel",E:"Erdbeere",F:"Flieder",G:"Gartenzaun",H:"Hecke",I:null,K:"Kompost",L:"Laubbläser",M:"Mohn",N:"Nadelbaum",O:"Obstbaum",P:"Pflasterstein",R:"Rose",S:"Spaten",T:"Tanne",U:null,V:"Veilchen",W:"Wasserhose",Z:"Zaunpfahl"}},
+  {c:"ein Wort, das man ständig falsch schreibt"},
+  {c:"etwas, das immer kaputtgeht"},
+  {c:"etwas am Bahnhof",s:{A:"Abfahrtsanzeige",B:"Bahnsteig",C:"Conductor",D:"Dampflok",E:"Eisenbahn",F:"Fahrplan",G:"Gleis",H:"Hauptbahnhof",I:null,K:"Kartenschalter",L:"Lokomotive",M:"Mittelbahnsteig",N:"Notausgang",O:null,P:"Personenzug",R:"Reisezug",S:"S-Bahn",T:"Tunnel",U:"Umsteiger",V:"Verzögerung",W:"Wartehalle",Z:"Zug"}},
+  {c:"eine Supermarkt-Kette",s:{A:"Alnatura",B:"Biedronka",C:"C&A",D:"Denns",E:"Edeka",F:"Famila",G:"Galeria",H:"Hamburgische Warenhaus",I:null,K:"Kaufland",L:"Lidl",M:"Müller",N:null,O:"Otto",P:"Penny",R:"Rewe",S:"Saturn",T:null,U:null,V:"Verbrauchermarkt",W:null,Z:"Zeiss"}},
+  {c:"ein Planet",s:{A:"Ammon",B:"Borealis",C:"Chiron",D:"Deimos",E:"Enceladus",F:null,G:"Ganymed",H:"Heilbronn",I:"Io",K:"Kallisto",L:"Luna",M:"Mars",N:"Neptun",O:null,P:"Pluto",R:"Rhea",S:"Saturn",T:"Titan",U:"Uranus",V:"Venus",W:"Woese",Z:"Zwergplanet"}},
+  {c:"eine Beere",s:{A:"Apfelbeere",B:"Brombeere",C:"Cranberry",D:"Dattel",E:"Erdbeere",F:"Feige",G:"Goji-Beere",H:"Heidelbeere",I:null,K:"Kirsche",L:"Lingonberry",M:"Maulbeere",N:"Nektarine",O:"Orange",P:"Pflaume",R:"Rebe",S:"Stachelbeere",T:"Traube",U:"Ugli-Frucht",V:null,W:"Waldbeer",Z:"Zwetschge"}},
+  {c:"eine Backzutat",s:{A:"Apfel",B:"Butter",C:"Couscous",D:"Datteln",E:"Ei",F:"Fenchel",G:"Grieß",H:"Hefe",I:null,K:"Kakao",L:"Leinsamen",M:"Mehl",N:"Nüsse",O:"Olivenöl",P:"Pulver",R:"Reis",S:"Salz",T:"Teig",U:null,V:"Vanille",W:"Weizen",Z:"Zucker"}},
+  {c:"ein Restaurant-Typ",s:{A:"Apfelweinlokal",B:"Bäckerei-Café",C:"Café",D:"Dönerladen",E:null,F:"Fastfood-Restaurant",G:"Gasthaus",H:"Hotelfrühstück",I:null,K:"Kneipe",L:"Lokal",M:"Mensa",N:null,O:null,P:"Pizzeria",R:"Restaurant",S:"Snack-Bar",T:"Takeaway",U:null,V:null,W:"Weinstube",Z:"Zuckerbäckerei"}},
+  {c:"etwas, das du im supermarkt stehlgelassen hast"},
+  {c:"ein Wort, das die Person neben dir beschreibt"},
+  {c:"eine musikband, die dich wahnsinnig macht"},
+  {c:"eine Ausrede, um keinen Sport zu machen"},
+  {c:"ein Comfort-Food für schlechte Tage"},
+  {c:"einen Grund, warum du zu spät ins Bett gehst"},
+  {c:"eine Sportverletzung",s:{A:"Achillessehnenriss",B:"Bänderdehnung",C:"Cruciatumsspaltung",D:"Distorsion",E:"Ermüdungsfraktur",F:"Fascienriss",G:"Gelenkverrenkung",H:"Hüftprellung",I:"Inkontinenz",K:"Knorpelschaden",L:"Ligamentruptur",M:"Muskelzerrung",N:"Nervenlähmung",O:"Oberkörperverletzung",P:"Prellung",R:"Rückenmarksschädigung",S:"Schienbeinbruch",T:"Trommelfellperforation",U:"Unterarmfraktur",V:"Verstauchung",W:"Wirbelsäulenverletzung",Z:"Zerrung"}},
+  {c:"ein Nagetier",s:{A:"Alpachinchen",B:"Baumratte",C:"Chinchilla",D:"Dackelmaus",E:"Eichhörnchen",F:"Feldhamster",G:"Grafhamster",H:"Hamster",I:null,K:"Kaninchen",L:"Lemming",M:"Maus",N:"Nerz",O:"Otter",P:"Pferdeohrmaus",R:"Ratte",S:"Spitzmaus",T:"Teichmaus",U:null,V:null,W:"Wiesel",Z:"Zauneidechse"}},
+  {c:"etwas im Werkzeugkasten",s:{A:"Abzieher",B:"Bohrer",C:"Cutter",D:"Drahtzange",E:"Eisenfeile",F:"Feile",G:"Gabelschlüssel",H:"Hammer",I:null,K:"Kreissäge",L:"Lochsäge",M:"Meißel",N:null,O:"Oberfräse",P:"Pneumatiknagler",R:"Reißzirkel",S:"Schraubenzieher",T:"Tacker",U:"Unterlegscheibe",V:"Vierkantstift",W:"Winkelschleifer",Z:"Zange"}},
+  {c:"ein Land in Europa",s:{A:"Albanien",B:"Belgien",C:null,D:"Deutschland",E:"Estland",F:"Finnland",G:"Griechenland",H:null,I:"Irland",K:"Kroatien",L:"Litauen",M:"Malta",N:"Niederlande",O:null,P:"Polen",R:"Rumänien",S:"Schweden",T:"Tschechien",U:null,V:"Vatikanstadt",W:null,Z:null}},
+  {c:"etwas, das man auf der Arbeit heimlich macht"},
+  {c:"ein instrument zum schneiden",s:{A:"Apfelkernschneider",B:"Baumsäge",C:"Cutter",D:"Doseöffner",E:null,F:"Fleischwolf",G:"Gartenhandschere",H:"Hobel",I:null,K:"Küchenmesser",L:"Löffelschneider",M:"Messer",N:null,O:null,P:"Pizzaschneider",R:"Rosenschere",S:"Schere",T:"Trennscheibe",U:null,V:null,W:"Wasserschere",Z:"Zange"}},
+  {c:"eine Luxusmarke",s:{A:"Adidas",B:"BMW",C:"Chanel",D:"Dior",E:"Epson",F:"Ferrari",G:"Gucci",H:"Hugo Boss",I:null,K:"Kia",L:"Lamborghini",M:"Mercedes-Benz",N:"Nissan",O:"Omega",P:"Porsche",R:"Rolex",S:"Samsung",T:"Tesla",U:null,V:"Volkswagen",W:null,Z:null}},
+  {c:"ein Videospiel-Charakter",s:{A:"Arthas",B:"Bowser",C:"Cloud",D:"Donkey Kong",E:"Ezio",F:"Fox",G:"Ganondorf",H:"Hiro",I:"Isaac",K:"Kratos",L:"Link",M:"Mario",N:"Naruto",O:"Oni",P:"Pikachu",R:"Ryu",S:"Sonic",T:"Tifa",U:"Undyne",V:"V",W:"Wario",Z:"Zelda"}},
+  {c:"etwas, das aus holz gefertigt ist",s:{A:"Anker",B:"Brett",C:"Couch",D:"Dach",E:"Eiche",F:"Fenster",G:"Gartenstuhl",H:"Hocker",I:null,K:"Kiste",L:"Lade",M:"Möbel",N:"Nagel",O:"Ofen",P:"Pult",R:"Regal",S:"Schrank",T:"Tisch",U:null,V:"Vase",W:"Wanne",Z:"Zaun"}},
+  {c:"eine App",s:{A:"Amazon Music",B:"Babbel",C:"CleverTap",D:"Deezer",E:"Ebay Kleinanzeigen",F:"Flipboard",G:"Google Maps",H:"Heise+ App",I:"Instagram",K:"Kleinanzeigen",L:"LinkedIn",M:"Microsoft Teams",N:"Netflix",O:"Oracle NetSuite",P:"PayPal",R:"Reddit",S:"Spotify",T:"TikTok",U:"Uber",V:"Vimeo",W:"WhatsApp",Z:"ZDFmediathek"}},
+  {c:"eine rote Flagge beim Dating"},
+  {c:"ein Fußball-Nationalteam",s:{A:"Argentinien",B:"Brasilien",C:"Costa Rica",D:"Deutschland",E:"England",F:"Frankreich",G:"Ghana",H:"Holland",I:"Irak",K:"Kroatien",L:"Luxemburg",M:"Mexiko",N:"Niederlande",O:"Österreich",P:"Portugal",R:"Russland",S:"Schweden",T:"Türkei",U:"Uruguay",V:"Venezuela",W:null,Z:"Zypern"}},
+  {c:"ein Automodell",s:{A:"Audi A4",B:"BMW 3er",C:"Citroen C3",D:"Dacia Duster",E:"E-Class (Mercedes)",F:"Ford Focus",G:"Golf (VW)",H:"Hyundai i20",I:"Ioniq 5 (Hyundai)",K:"Kodiaq (Skoda)",L:"Lamborghini Huracan",M:"Model 3 (Tesla)",N:"Nissan Qashqai",O:"Opel Corsa",P:"Porsche 911",R:"Renault Clio",S:"Seat Ibiza",T:"Toyota Yaris",U:"Unimog (Mercedes)",V:"Volvo XC40",W:"W205 (Mercedes)",Z:"ZOE (Renault)"}},
+  {c:"eine Zeit, in die du reisen würdest"},
+  {c:"etwas, das man grillt",s:{A:"Apfel",B:"Bratwurst",C:null,D:"Döner",E:"Ei",F:"Fisch",G:"Grillkohle",H:"Hähnchen",I:null,K:"Käsespätzle",L:"Lachs",M:"Maiskolben",N:null,O:"Obst",P:"Paprika",R:"Rippchen",S:"Steak",T:"Thunfisch",U:null,V:"Vegetarisches",W:"Würstchen",Z:"Zucchini"}},
+  {c:"ein Muskel",s:{A:"Armbeuger",B:"Bauchmuskel",C:"Curler",D:"Deltamuskel",E:"Ellenbogenbeuger",F:"Fingerbeuger",G:"Gesäßmuskel",H:"Herzmuskel",I:null,K:"Kiefermuskel",L:"Lendenmuskel",M:"Mundmuskel",N:null,O:null,P:"Pfeilbeuger",R:"Rektus",S:"Schultermuskel",T:null,U:"Unterarmmuskel",V:null,W:null,Z:"Zungenmuskel"}},
+  {c:"ein Kosmetikprodukt",s:{A:"Augenbrauenstift",B:"Bodylotion",C:"Creme",D:"Deodorant",E:"Eyeliner",F:"Fön",G:"Gesichtswasser",H:"Haaröl",I:null,K:"Kratzmittel",L:"Lippenstift",M:"Make-up",N:"Nagellack",O:"Öl",P:"Parfüm",R:"Rasierer",S:"Shampoo",T:"Toner",U:null,V:"Vaseline",W:"Wasser",Z:"Zahnpasta"}},
+  {c:"einen Satz, den Eltern immer sagen"},
+  {c:"eine Fastfood-Kette",s:{A:"Alnatura",B:"Burger King",C:"Coca-Cola",D:"Donut Shop",E:null,F:"Fritz-Kola",G:"Gourmet Burger",H:"Hamburgerei",I:null,K:"KFC",L:"Lemoni",M:"McDonald's",N:null,O:null,P:"Pizza Hut",R:"Restaurant",S:"Subway",T:"Taco Bell",U:null,V:null,W:"Wendys",Z:"Zara"}},
+  {c:"ein Kleidungsstück",s:{A:"Anorak",B:"Bluse",C:"Cardigan",D:"Damenhemd",E:"Elasthanz",F:"Fleecejacke",G:"Gürtel",H:"Hemd",I:"Innenschuh",K:"Kleid",L:"Lederhose",M:"Mantel",N:"Nadelstreifenanzug",O:"Overalls",P:"Pullover",R:"Rock",S:"Schuhe",T:"T-Shirt",U:"Unterhemd",V:"Verpackung",W:"Wollsocke",Z:"Zipperjacke"}},
+  {c:"eine Farbe",s:{A:"Apfelrot",B:"Blau",C:"Cyan",D:"Dunkelgrün",E:"Eisblau",F:"Flieder",G:"Grün",H:"Himmelblau",I:"Indigo",K:"Kornblumenblau",L:"Lachs",M:"Magenta",N:"Nachtblau",O:"Orange",P:"Purpur",R:"Rot",S:"Schwarz",T:"Türkis",U:"Ultramarin",V:"Violett",W:"Weiß",Z:"Zitronengelb"}},
+  {c:"eine Social-Media-Plattform",s:{A:"Amazon",B:"Blog",C:"Chat",D:"Discord",E:"eBay",F:"Facebook",G:"Google+",H:"Homebrew",I:"Instagram",K:"Kik",L:"LinkedIn",M:"Mastodon",N:"Nextcloud",O:"OnlyFans",P:"Pinterest",R:"Reddit",S:"Snapchat",T:"TikTok",U:"Uber",V:"Viber",W:"WhatsApp",Z:"Zalo"}},
+  {c:"etwas, das man im garten pflanzt",s:{A:"Apfelbaum",B:"Bohne",C:"Chili",D:"Dill",E:"Erdbeere",F:"Fenchel",G:"Gurke",H:"Himbeere",I:null,K:"Karotte",L:"Lauch",M:"Melone",N:"Nussbaum",O:"Olivenbaum",P:"Paprika",R:"Radieschen",S:"Salbei",T:"Tomate",U:null,V:"Veilchen",W:"Wurzel",Z:"Zwiebel"}},
+  {c:"eine Zeitschrift",s:{A:"Automobil",B:"Brigitte",C:"Computerwoche",D:"Der Spiegel",E:"Eins",F:"Focus",G:"GQ",H:"Hamburger Abendblatt",I:null,K:"Kicker",L:"Lauterbach",M:"Maxim",N:"Neue Zürcher Zeitung",O:"Österreich",P:"Playboy",R:"Reader's Digest",S:"Stern",T:"Time",U:null,V:"Vogue",W:"Welt am Sonntag",Z:"Zeit"}},
+  {c:"ein Reinigungsmittel",s:{A:"Abflussreiniger",B:"Bimsstein",C:"Cillit Bang",D:"Dampfreiniger",E:"Essigreiniger",F:"Fensterreiniger",G:"Glasreiniger",H:"Haushaltsreiniger",I:null,K:"Küchenreiniger",L:"Laugenreiniger",M:"Metallreiniger",N:"Nassreinigungsmittel",O:"Ölfleckenentferner",P:"Parl",R:"Rostentferner",S:"Spülmittel",T:"Toilettenreiniger",U:null,V:"Vinegar",W:"Waschmittel",Z:"Zahnpasta"}},
+  {c:"ein Tier",s:{A:"Affe",B:"Bär",C:"Camel",D:"Delfin",E:"Eichhörnchen",F:"Fuchs",G:"Giraffe",H:"Hund",I:"Igel",K:"Känguru",L:"Löwe",M:"Maus",N:"Nashorn",O:"Ochse",P:"Pinguin",R:"Ratte",S:"Schaf",T:"Tiger",U:"Uhu",V:"Vogel",W:"Wal",Z:"Zebra"}},
+  {c:"eine Stadt am Meer",s:{A:"Aachen",B:"Bremen",C:"Cuxhaven",D:"Dresden",E:"Erfurt",F:"Flensburg",G:"Güstrow",H:"Hamburg",I:null,K:"Kiel",L:"Lübeck",M:"München",N:"Neubrandenburg",O:"Oldenburg",P:"Potsdam",R:"Rostock",S:"Stralsund",T:"Trier",U:"Uetersen",V:null,W:"Wismar",Z:"Zingst"}},
+  {c:"etwas im Büro",s:{A:"Aktenordner",B:"Bürostuhl",C:"Computer",D:"Drucker",E:"Email",F:"Faxgerät",G:"Grafiktablett",H:"Heftklammer",I:"Intranet",K:"Kaffeemaschine",L:"Laptop",M:"Monitor",N:"Notebook",O:"Ordner",P:"Papierkorb",R:"Rechner",S:"Schreibtisch",T:"Tastatur",U:"USB-Stick",V:"Verwaltungssoftware",W:"WLAN-Router",Z:"Zeitraffer"}},
+  {c:"eine Soße",s:{A:"Apfelsauce",B:"Bolognese",C:"Cocktailsauce",D:"Dijonsauce",E:"Erdnussbutter-Sauce",F:"Fondue",G:"Graviersauce",H:"Hollandaise",I:null,K:"Ketchup",L:"Limonen-Sauce",M:"Mayonnaise",N:null,O:"Oregano-Sauce",P:"Pesto",R:"Remoulade",S:"Salsa",T:"Teriyaki-Sauce",U:"Ursuppe",V:"Vanillesoße",W:"Weinsauce",Z:"Zaziki"}},
+  {c:"eine Jahreszeit",s:{A:null,B:null,C:null,D:null,E:null,F:"Frostzeit",G:"Grillzeit",H:"Hochsommer",I:null,K:"Kälteperiode",L:"Laubfallzeit",M:"Monat Mai",N:"Nebelzeit",O:null,P:"Pfingstsonne",R:"Regenzeit",S:"Sommerzeit",T:"Tageslänge",U:"Unterkühlung",V:"Vegetationsperiode",W:"Wintersaison",Z:"Zapfenzeit"}},
+  {c:"das Erste, was du nach dem Aufwachen tust"},
+  {c:"einen Kollegen-Typ, den jeder kennt"},
+  {c:"einen geschmack, den du eigentlich nicht magst"},
+  {c:"eine Sache, für die du eigentlich zu alt bist"},
+  {c:"etwas Riesiges",s:{A:"Antarktis",B:"Bahnhof",C:"Colosseum",D:"Donau",E:"Eiffelturm",F:"Frankfurt",G:"Gletscher",H:"Hafen",I:null,K:"Kirche",L:"Landschaft",M:"Museum",N:"Nordsee",O:"Obelisk",P:"Palast",R:"Reichstag",S:"Stadt",T:"Turm",U:"Universität",V:"Vulkan",W:"Wald",Z:"Zoo"}},
+  {c:"ein Gericht aus dem Ausland",s:{A:"Asparagus",B:"Bouillabaisse",C:"Ceviche",D:"Döner",E:"Eintopf",F:"Fajitas",G:"Goulasch",H:"Hamburger",I:null,K:"Kebab",L:"Lasagne",M:"Moussaka",N:"Nasi Goreng",O:"Okonomiyaki",P:"Pizza",R:"Risotto",S:"Sushi",T:"Tacos",U:null,V:"Vegetarische Currywurst",W:"Wokgerichte",Z:"Zrazy"}},
+  {c:"einen Ort, an dem man seltsame Leute trifft"},
+  {c:"etwas Lautes",s:{A:"Akustikhammer",B:"Böller",C:"Chaos",D:"Donner",E:"Explosion",F:"Feuerwerk",G:"Gong",H:"Hupen",I:null,K:"Knall",L:"Lärm",M:"Motorenlärm",N:"Nagel",O:"Orkan",P:"Pfeife",R:"Regen",S:"Schlagzeug",T:"Trommel",U:"Unwetter",V:"Verkehrslärm",W:"Wasserfall",Z:"Zirkus"}},
+  {c:"eine Zahnpasta-Marke",s:{A:"Aquafresh",B:"Blendax",C:"Colgate",D:"Dentinox",E:null,F:"Frosch",G:"GUM",H:null,I:null,K:"Kneipp",L:"Lion",M:"Merz",N:null,O:null,P:"Parodontax",R:"R.O.C.S.",S:"Sensodyne",T:"Tubiflex",U:null,V:null,W:null,Z:"Zahnpasta"}},
+  {c:"ein Weihnachtslied",s:{A:"Alle Jahre wieder",B:"Blitzsternlein",C:"Christbaumkugel",D:"Drei Könige",E:"Engelchen auf dem Baum",F:"Frosty the Snowman",G:"Grüßt die Sonne",H:"Heißer Kaffee",I:"In der Weihnachtsbäckerei",K:"Kling-Glocke",L:"Leise rieselt der Schnee",M:"Morgen kommt der Weihnachtsmann",N:"Nichts Neues",O:"Oh Tannenbaum",P:"Plätzchen backen",R:"Rudolph the Red-Nosed Reindeer",S:"Stille Nacht",T:"Tannenbaum",U:"Unter dem Baum",V:null,W:"Winterstürme wehen",Z:"Zum Weihnachtsfest"}},
+  {c:"ein Land in Afrika",s:{A:"Äthiopien",B:"Benin",C:"Cameroon",D:"Dschibuti",E:"Elfenbeinküste",F:null,G:"Ghana",H:null,I:"Indien",K:"Kenia",L:"Lesotho",M:"Madagaskar",N:"Niger",O:null,P:"Portugal",R:"Ruanda",S:"Sambia",T:"Tansania",U:null,V:null,W:null,Z:null}},
+  {c:"etwas in deiner Tasche",s:{A:"Apfel",B:"Brieftasche",C:"Chips",D:"Draht",E:"Eieruhr",F:"Föhn",G:"Geldbörse",H:"Handy",I:"Insekten",K:"Kugelschreiber",L:"Löffel",M:"Münze",N:"Nadel",O:"Ölflasche",P:"Pflaster",R:"Ring",S:"Schlüssel",T:"Taschentuch",U:"Uhr",V:"Valium",W:"Watte",Z:"Zahnbürste"}},
+  {c:"ein Tier am Nordpol",s:{A:"Arktischer Fuchs",B:"Bartpinguin",C:"Caribou",D:"Dachs",E:"Eisbär",F:"Fischotter",G:"Gänsegeier",H:"Hasenkaninchen",I:"Igel",K:"Kamel",L:"Luchs",M:"Maulwurf",N:"Nashorn",O:"Ozelot",P:"Pinguin",R:"Reh",S:"Schaf",T:"Trampeltier",U:"Uhu",V:"Vogel",W:"Wal",Z:"Zebra"}},
+  {c:"ein Tier im Dschungel",s:{A:"Affe",B:"Barrakuda",C:"Chimpanse",D:"Delfin",E:"Elefant",F:"Fisch",G:"Gorilla",H:"Hund",I:"Igel",K:"Krokodil",L:"Löwe",M:"Maus",N:"Nashorn",O:"Ozelot",P:"Pinguin",R:"Ratte",S:"Schimpanse",T:"Tiger",U:"Uhu",V:"Vogel",W:"Walfisch",Z:"Zebra"}},
+  {c:"etwas im Kühlschrank",s:{A:"Apfel",B:"Butter",C:"Creme fraiche",D:"Dill",E:"Eier",F:"Fischstäbchen",G:"Gurke",H:"Honig",I:null,K:"Käse",L:"Limone",M:"Milch",N:"Nudeln",O:"Oliven",P:"Paprika",R:"Rahm",S:"Salat",T:"Tomate",U:"Ungarische Wurst",V:"Vinaigrette",W:"Wurst",Z:"Zwiebeln"}},
+  {c:"eine Millionenstadt",s:{A:"Aachen",B:"Berlin",C:"Cologne",D:"Dresden",E:"Essen",F:"Frankfurt",G:"Gelsenkirchen",H:"Hamburg",I:null,K:"Karlsruhe",L:"Leipzig",M:"München",N:"Nürnberg",O:"Oberhausen",P:"Potsdam",R:"Regensburg",S:"Stuttgart",T:"Trier",U:"Ulm",V:null,W:"Wuppertal",Z:"Zwickau"}},
+  {c:"ein*e Buchautor*in",s:{A:"Anna Woltz",B:"Bertolt Brecht",C:"Christa Wolf",D:"Daniel Kehlmann",E:"Erich Kästner",F:"Franz Kafka",G:"Günter Grass",H:"Hermann Hesse",I:"Irmgard Keun",K:"Karl May",L:"Ludwig Bechstein",M:"Michael Ende",N:"Nelly Sachs",O:"Ödön von Horváth",P:"Paul Maar",R:"Reinhard Jirgl",S:"Stefan Zweig",T:"Thomas Mann",U:"Uwe Johnson",V:"Volker Braun",W:"Wolfgang Borchert",Z:"Zsuzsa Bánk"}},
+  {c:"ein Hobby",s:{A:"Angeln",B:"Backen",C:"Camping",D:"Dochzirkus",E:"Eiskunstlauf",F:"Fotografie",G:"Gärtnern",H:"Handarbeiten",I:"Informatik",K:"Kochen",L:"Laufen",M:"Malen",N:"Nähen",O:"Origami",P:"Puzzle",R:"Reiten",S:"Schach",T:"Tennis",U:"Urschreien",V:"Vogelbeobachtung",W:"Wandern",Z:"Zeichnen"}},
+  {c:"einen schlechten rat, den du weitergegeben hast"},
+  {c:"ein Weltraum-Objekt",s:{A:"Asteroid",B:"Black Hole",C:"Comet",D:"Dunkle Materie",E:"Exoplanet",F:"Fernrohr",G:"Galaxie",H:"Himmelskörper",I:"Interstellarer Staub",K:"Komet",L:"Lunare Krater",M:"Meteorit",N:"Neutronenstern",O:"Orbit",P:"Planetoide",R:"Rote Riesen",S:"Stern",T:"Teleskop",U:"Uranus",V:"Venus",W:"Weiße Zwerge",Z:"Zwergplanet"}},
+  {c:"ein*e Regisseur*in",s:{A:"Ang Lee",B:"Bong Joon-ho",C:"Clint Eastwood",D:"David Fincher",E:null,F:"Fritz Lang",G:"Guillermo del Toro",H:"Hirokazu Kore-eda",I:null,K:"Kathryn Bigelow",L:"Lars von Trier",M:"Martin Scorsese",N:"Nanni Moretti",O:"Oliver Stone",P:"Pedro Almodóvar",R:"Roman Polanski",S:"Steven Spielberg",T:"Tim Burton",U:null,V:"Volker Schlöndorff",W:"Wim Wenders",Z:null}},
+  {c:"ein Essen, das jeder ein bisschen anders macht"},
+  {c:"ein*e berühmte*r Wissenschaftler*in",s:{A:"Albert Einstein",B:null,C:"Carl Friedrich Gauß",D:null,E:"Emmy Noether",F:"Friedrich Wilhelm Bessel",G:"Gottfried Wilhelm Leibniz",H:"Heinrich Hertz",I:"Isaac Newton",K:null,L:"Ludwig Boltzmann",M:"Marie Curie",N:"Niels Bohr",O:"Otto von Guericke",P:"Paul Ehrlich",R:"Robert Koch",S:null,T:null,U:"Ulrich Hase",V:null,W:"Werner Heisenberg",Z:null}},
+  {c:"eine Regel, die du als Chef*in einführen würdest"},
+  {c:"ein sportartikel",s:{A:"Anorak",B:"Ball",C:"Cardigan",D:"Dreirad",E:"Eishockey-Schläger",F:"Fahrrad",G:"Golfball",H:"Handschuhe",I:null,K:"Kugelstoßer",L:"Leotard",M:"Mütze",N:null,O:"Overalls",P:"Puck",R:"Reifen",S:"Schuh",T:"Trikot",U:"Unterwäsche",V:"Verbandszeug",W:"Wurfspiel",Z:"Zweirad"}},
+  {c:"ein Verkehrsschild",s:{A:"Ampel",B:"Bremslicht",C:"Crosswalk",D:"Dreiecksschild",E:"Einbahnstraße",F:"Fußgängerüberweg",G:"Gefahrenzeichen",H:"Haltestelle",I:null,K:"Kurve",L:"Lichtsignalanlage",M:"Mautstelle",N:"Nebelschlussleuchte",O:"Ortstafel",P:"Parkplatz",R:"Radweg",S:"Stoppschild",T:"Tunnel",U:"Umleitung",V:"Vorfahrt gewähren",W:"Wendehammer",Z:"Zebrastreifen"}},
+  {c:"etwas aus Glas",s:{A:"Aschenbecher",B:"Brille",C:"Cocktailglas",D:"Dekanter",E:"Eisbehälter",F:"Fahrglas",G:"Glasflasche",H:"Hohlspiegel",I:null,K:"Kaffeeglas",L:"Lichtschalter",M:"Marmeladenglas",N:null,O:"Obstglas",P:"Parfümflasche",R:"Rauchglas",S:"Schalglas",T:"Tumbler",U:"Untersetzer",V:"Vase",W:"Weinglas",Z:"Zylinderglas"}},
+  {c:"ein Land in Südamerika",s:{A:"Argentinien",B:"Bolivien",C:"Chile",D:null,E:"Ecuador",F:null,G:"Guyana",H:null,I:null,K:"Kolumbien",L:null,M:null,N:null,O:null,P:"Paraguay",R:null,S:"Suriname",T:null,U:null,V:"Venezuela",W:null,Z:null}},
+  {c:"eine Superkraft, die du im Alltag gebrauchen könntest"},
+  {c:"einen Geruch, der Erinnerungen weckt"},
+  {c:"ein Wahrzeichen",s:{A:"Aachener Dom",B:"Brandenburger Tor",C:"Cologne Cathedral",D:"Deutsches Eck",E:"Elbphilharmonie",F:"Friedrichsdenkmal",G:"Götterdämmerung",H:"Hamburger Hafen",I:"Isarbrücke",K:"Kölner Dom",L:"Leuchtturm",M:"Marienkirche",N:"Neuschwanstein",O:"Oktoberfestzelt",P:"Potsdamer Platz",R:"Reichstagsgebäude",S:"Schloss Neuschwanstein",T:"Teufelsmauer",U:"Unterwasserwelt",V:"Vogelpark",W:"Wasserburg",Z:"Zeche Zollverein"}},
+  {c:"etwas, das du niemals essen würdest"},
+  {c:"ein ausgestorbenes Tier",s:{A:"Amur-Leopard",B:"Beobachter-Ameisenbär",C:"Columbus-Schnabeltier",D:"Dodo",E:"Eurasischer Luchs",F:"Feenpinguin",G:"Gastropoda",H:"Hohle Zähne",I:"Indus-Delfin",K:"Känguroratte",L:"Lemur",M:"Mammut",N:"Nashornvogel",O:"Ornithorhynchus",P:"Pinguin",R:"Riesenschildkröte",S:"Schnabeltier",T:"Tasmanischer Tiger",U:"Urzeitfisch",V:"Vogel",W:"Wollhaarnashorn",Z:"Zaunkönig"}},
+  {c:"ein gegenstand aus glas",s:{A:"Aschenbecher",B:"Brille",C:"Cocktailglas",D:"Dekoglas",E:"Eisbecher",F:"Flasche",G:"Glas",H:"Hohlspiegel",I:null,K:"Kanne",L:"Lampe",M:"Marmeladenglas",N:null,O:"Orb",P:"Pflanzenglas",R:"Reagenzglas",S:"Schale",T:"Tasse",U:null,V:"Vase",W:"Weinglas",Z:"Zylinder"}},
+  {c:"ein Raubtier",s:{A:"Adler",B:"Bär",C:"Cobra",D:"Dachs",E:"Eichhörnchen",F:"Fuchs",G:"Gans",H:"Hase",I:null,K:"Kater",L:"Löwe",M:"Maus",N:"Nashorn",O:"Ochse",P:"Pferd",R:"Ratte",S:"Schaf",T:"Tiger",U:null,V:"Vogel",W:"Wolf",Z:"Zebra"}},
+  {c:"ein Buch",s:{A:"Alice im Wunderland",B:"Bambi",C:"Cinderella",D:"Der kleine Prinz",E:"Emil und die Detektive",F:"Frankenstein",G:"Graf Dracula",H:"Harry Potter",I:"Ilias",K:"Krabat",L:"Lara",M:"Momo",N:"Nils Holgersson",O:"Onkel Toms Hütte",P:"Peter Pan",R:"Robinson Crusoe",S:"Siddhartha",T:"Tschick",U:"Undiscovered",V:"Verbrechen und Strafe",W:"Winnie Puuh",Z:"Zuckerhut"}},
+  {c:"ein Emoji, das du zu oft benutzt"},
+  {c:"eine Katzenrasse",s:{A:"Abessinier",B:"Britisch Kurzhaar",C:"Cornish Rex",D:"Devon Rex",E:"Exotic Shorthair",F:null,G:null,H:"Havana Brown",I:null,K:"Koreanische Jagaengi",L:"LaPerm",M:"Maine Coon",N:"Norwegische Waldkatze",O:"Orientalisch Kurzhaar",P:"Perser",R:"Russisch Blau",S:"Siamkatze",T:"Tonkinese",U:null,V:null,W:null,Z:"Zwergsphinx"}},
+  {c:"etwas, das du kannst, aber niemand glaubt es dir"},
+  {c:"ein Vitamin",s:{A:"Ascorbinsäure",B:"Biotin",C:"Cholecalciferol",D:"Dextrose",E:"Eisen",F:"Folsäure",G:null,H:null,I:null,K:"Kalzium",L:"Lysin",M:"Magnesium",N:"Niacin",O:"Omega-3-Fettsäure",P:"Provitamin A",R:null,S:"Selen",T:"Thiamin",U:null,V:"Vitamin B12",W:null,Z:"Zink"}},
+  {c:"eine Superkraft, die eigentlich nervt"},
+  {c:"ein Lied aus deiner Jugend"},
+  {c:"ein Kräutertee",s:{A:"Angelika",B:"Baldrian",C:"Camomille",D:"Dill",E:"Echtes Labkraut",F:"Fenchel",G:"Ginseng",H:"Hagebutte",I:null,K:"Kamille",L:"Lavendel",M:"Melisse",N:"Nessel",O:"Oregano",P:"Pfefferminze",R:"Rosenblüten",S:"Salbei",T:"Thymian",U:null,V:"Valeriana",W:"Weidenröschen",Z:"Zitronenmelisse"}},
+  {c:"etwas, das du heute schon angefasst hast"},
+  {c:"etwas, das nur Hundebesitzer kennen"},
+  {c:"etwas, das du unter dem kopfkissen aufbewahrst"},
+  {c:"eine tierart in freier wildbahn",s:{A:"Affe",B:"Bär",C:"Chimpanse",D:"Delfin",E:"Eichhörnchen",F:"Fuchs",G:"Giraffe",H:"Hase",I:null,K:"Känguru",L:"Löwe",M:"Maus",N:"Nashorn",O:"Otter",P:"Pinguin",R:"Ratte",S:"Schimpanse",T:"Tiger",U:"Uhu",V:"Vogel",W:"Wolf",Z:"Zebra"}},
+  {c:"ein*e Maler*in",s:{A:"Anselm Kiefer",B:null,C:"Caspar David Friedrich",D:null,E:"Ernst Ludwig Kirchner",F:null,G:"George Grosz",H:"Hans Holbein der Jüngere",I:null,K:"Käthe Kollwitz",L:"Lovis Corinth",M:"Max Liebermann",N:"Neo Rauch",O:"Otto Dix",P:"Peter Paul Rubens",R:"Rembrandt van Rijn",S:"Salvador Dalí",T:"Thomas Mann",U:null,V:"Vincent van Gogh",W:"Wassily Kandinsky",Z:null}},
+  {c:"ein*e Erfinder*in",s:{A:"Albert Einstein",B:null,C:null,D:null,E:"Emil Rathenau",F:null,G:null,H:"Heinrich Hertz",I:null,K:null,L:null,M:null,N:null,O:"Otto Lilienthal",P:"Philipp Reis",R:null,S:null,T:null,U:null,V:null,W:null,Z:null}},
+  {c:"ein Fisch",s:{A:"Aal",B:"Barsch",C:null,D:"Dorsch",E:null,F:"Forelle",G:"Guppy",H:"Hering",I:null,K:"Kabeljau",L:"Lachs",M:"Muräne",N:"Neunauge",O:null,P:"Putzfisch",R:"Reißer",S:"Scholle",T:"Thunfisch",U:"Ukelei",V:null,W:"Wolffisch",Z:"Zander"}},
+  {c:"eine Blume",s:{A:"Aster",B:"Blume",C:"Chrysantheme",D:"Dahlie",E:"Eisblume",F:"Flieder",G:"Gänseblümchen",H:"Hyazinthe",I:"Iris",K:"Krokus",L:"Lilie",M:"Margerite",N:"Narzisse",O:"Orchidee",P:"Petunie",R:"Rose",S:"Sonnenblume",T:"Tulpe",U:"Usnea",V:"Veilchen",W:"Waldhyazinthe",Z:"Zierkresse"}},
+  {c:"etwas Stinkendes",s:{A:"Abfall",B:"Bauchschmerzen",C:"Chor",D:"Dreck",E:"Eiter",F:"Fäkalien",G:"Gülle",H:"Hefe",I:null,K:"Kot",L:"Leiche",M:"Mist",N:"Nebel",O:"Öl",P:"Pesthauch",R:"Rotz",S:"Schimmel",T:"Tierkadaver",U:null,V:"Verwesung",W:"Wolke",Z:"Zecke"}},
+  {c:"ein Tanz",s:{A:"Allegro",B:"Ballett",C:"Cha-Cha",D:"Disco",E:null,F:"Foxtrot",G:"Gavotte",H:"Hut-Schwenker",I:null,K:"Klezmer-Tanz",L:"Lindy Hop",M:"Mambo",N:null,O:"Ostinato",P:"Polka",R:"Rumba",S:"Samba",T:"Tango",U:null,V:"Vals",W:"Walzer",Z:"Zupftanz"}},
+  {c:"ein Wintersport-Land",s:{A:"Alpinismus",B:"Biathlon",C:"Curling",D:"Dachstein",E:"Eishockey",F:"Fahrradsport",G:"Gletscher",H:"Hochschwab",I:"Inliner",K:"Kunstlauf",L:"Langlauf",M:"Munich",N:"Nordic Walking",O:"Olympia",P:"Piste",R:"Rodeln",S:"Skifahren",T:"Tennis",U:"Unihockey",V:"Verkehrsmittel",W:"Wintersport",Z:"Zugspitze"}},
+  {c:"ein Orchester-Instrument",s:{A:"Akkordeon",B:"Blockflöte",C:"Cello",D:"Dobro",E:"E-Gitarre",F:"Flöte",G:"Gitarre",H:"Harfe",I:null,K:"Kontrabass",L:"Lauten",M:"Mundharmonika",N:null,O:"Oboe",P:"Piano",R:null,S:"Saxophon",T:"Trompete",U:null,V:"Viola",W:null,Z:"Zither"}},
+  {c:"etwas Zerbrechliches",s:{A:"Aschenbecher",B:"Brille",C:"Chaiselongue",D:"Dose",E:"Eierschale",F:"Fenster",G:"Glas",H:"Herzglas",I:null,K:"Keramik",L:"Löffel",M:"Muschel",N:"Nudel",O:"Orangenschale",P:"Porzellan",R:"Rauchglas",S:"Schale",T:"Tasse",U:null,V:"Vase",W:"Watte",Z:"Zwiebelhaut"}},
+  {c:"eine Pilzart",s:{A:"Austernpilz",B:"Brauner Risspilz",C:"Champignon",D:"Dorniger Sträubling",E:"Echter Pfifferling",F:"Fliegenpilz",G:"Grüner Knollenblätterpilz",H:"Herbst-Champignon",I:null,K:"Kahler Wulstling",L:"Lederkorallenpilz",M:"Margaretenpilz",N:"Nadelstreifiger Schwindling",O:"Orangefarbener Tintling",P:"Porling",R:"Roter Knollenblätterpilz",S:"Steinpilz",T:"Tintling",U:null,V:"Verschmaler Helmling",W:"Weißer Risspilz",Z:"Zitterfleckiger Schwindling"}},
+  {c:"eine Wurstsorte",s:{A:"Allgäuer",B:"Bratwurst",C:null,D:"Debreziner",E:null,F:"Frankfurter",G:"Grüne Wurst",H:null,I:null,K:"Kranzwurst",L:"Leberkäse",M:"Mettwurst",N:"Neuräucherte",O:null,P:"Pfifferlingswurst",R:"Rinderleberwurst",S:"Salami",T:"Thüringer",U:"Unserer",V:"Vollblutwurst",W:"Weißwurst",Z:"Ziegenwurst"}},
+  {c:"etwas Billiges",s:{A:"Abfall",B:"Billigware",C:"Chinesisches Produkt",D:"Dauerbrenner",E:"Einfachheit",F:"Flohmarktartikel",G:"Gebrauchtwagen",H:"Haushaltsware",I:"Importware",K:"Kleinigkeit",L:"Ladenhüter",M:"Misthaufen",N:"Nippes",O:"Obsoletes",P:"Plastikschrott",R:"Restposten",S:"Schrott",T:"Tauschbörse",U:"Unikat",V:"Verkaufsschlager",W:"Warenhaus",Z:"Zeitungsmüll"}},
+  {c:"eine Sache, in der du überraschend schlecht bist"},
+  {c:"eine Comicfigur",s:{A:"Astroboy",B:"Batman",C:"Casper",D:"Donald Duck",E:"Elsa",F:"Fritz die Katze",G:"Garfield",H:"Harry Potter",I:"Invisible Woman",K:"Kim Possible",L:"Lucky Luke",M:"Mickey Mouse",N:"Naruto",O:"Obelix",P:"Peter Parker",R:"Robin Hood",S:"Spider-Man",T:"Tom & Jerry",U:"Undead",V:"Voldemort",W:"Winnie Puuh",Z:"Zorro"}},
+  {c:"etwas, das du immer vergisst mitzubringen"},
+  {c:"etwas Eckiges",s:{A:"Anker",B:"Baumstamm",C:null,D:"Dachziegel",E:"Eckstein",F:"Fingerhut",G:"Gitter",H:"Haken",I:"Insektenhaus",K:"Kasten",L:"Löffel",M:"Messer",N:"Nagel",O:"Ofen",P:"Pfeil",R:"Raute",S:"Schere",T:"Tisch",U:"Uhr",V:"Vase",W:"Winkel",Z:"Ziegel"}},
+  {c:"etwas im Schlafzimmer",s:{A:"Abendkleid",B:"Bettkante",C:"Couch",D:"Duschvorhang",E:"Ehebett",F:"Frottuarmantel",G:"Garderobe",H:"Haushaltsbuch",I:"Insekten",K:"Kissen",L:"Laken",M:"Matratze",N:"Nachttisch",O:"Ölbadewanne",P:"Pflegecreme",R:"Rauchmelder",S:"Schlafanzug",T:"Türschloss",U:"Unterwäsche",V:"Vorhang",W:"Wäscheschrank",Z:"Zahnputzbecher"}},
+  {c:"ein Sportgerät",s:{A:"Armeeband",B:"Basketball",C:"Curlingstein",D:"Dreiband",E:"Eishockey-Schläger",F:"Fahrrad",G:"Golfball",H:"Hockey-Schläger",I:null,K:"Kugelstoßkugel",L:"Leichtathletik-Stab",M:"Mannschaftssport",N:null,O:null,P:"Paddel",R:"Ringhantel",S:"Skispringer-Brille",T:"Tennisschläger",U:null,V:"Volleyball",W:"Wurfhammer",Z:"Zweier-Bob"}},
+  {c:"etwas, das völlig unterschätzt wird"},
+  {c:"eine Sportmarke",s:{A:"Adidas",B:"Babolat",C:"Columbia",D:"Dedicated",E:"Ellesse",F:"Fila",G:"G-Star",H:"Hummel",I:null,K:"Kappa",L:"Lotto",M:"Mizuno",N:null,O:"Oakley",P:"Puma",R:"Reusch",S:"Salomon",T:"Tchibo",U:null,V:null,W:null,Z:"Zwilling"}},
+  {c:"etwas, das man nur betrunken kauft"},
+  {c:"ein Musik-Genre",s:{A:"Ambient",B:"Blues",C:"Country",D:"Drum and Bass",E:"Electro",F:"Funk",G:"Gospel",H:"Hardcore",I:null,K:"Klassik",L:"Latin",M:"Metal",N:null,O:"Opera",P:"Pop",R:"Reggae",S:"Soul",T:"Techno",U:null,V:null,W:null,Z:"Zupfmusik"}},
+  {c:"ein Beruf im Zirkus",s:{A:"Artist",B:"Bauchredner",C:"Clown",D:"Dompteur",E:"Equilibrist",F:"Feuerfresser",G:"Gymnast",H:"Hochseilartist",I:null,K:"Künstler",L:"Luftakrobat",M:"Magier",N:null,O:"Orientreiter",P:"Pferdereiter",R:"Ringmeister",S:"Seiltänzer",T:"Trapezkünstler",U:"Unikunstreiter",V:"Vogeltrainer",W:"Wolfszüchter",Z:"Zauberkünstler"}},
+  {c:"eine Eissorte",s:{A:"Apfelschorle-Eis",B:"Banane",C:"Creme Brûlée",D:"Doppelkugel",E:"Erdbeer",F:"Frische Frucht",G:"Grapefruit",H:"Himbeer",I:"Inka-Beere",K:"Karamell",L:"Litschi",M:"Mango",N:"Nuss-Nougat",O:"Orange",P:"Pistazie",R:"Rhabarber",S:"Schokolade",T:"Tiramisu",U:"Unika",V:"Vanille",W:"Waldmeister",Z:"Zitrone"}},
+  {c:"ein Wetterphänomen",s:{A:"Abendgewitter",B:"Böe",C:"Celsius",D:"Dauerregen",E:"Eisregen",F:"Frost",G:"Gewitter",H:"Hagel",I:null,K:"Kälte",L:"Luftdruck",M:null,N:"Niederschlag",O:"Orkan",P:"Präzipitation",R:"Regen",S:"Sturm",T:"Taumilch",U:"Unwetter",V:"Verregnet",W:"Wind",Z:"Zyklon"}},
+  {c:"ein Metall",s:{A:"Aluminium",B:"Blei",C:"Cobalt",D:"Diamant",E:"Eisen",F:"Feldspat",G:"Gold",H:"Helium",I:"Indium",K:"Kupfer",L:"Lithium",M:"Magnesium",N:"Nickel",O:"Osmium",P:"Platin",R:"Rubin",S:"Silber",T:"Titan",U:"Uran",V:"Vanadium",W:"Wolfram",Z:"Zink"}},
+  {c:"ein*e Fußballspieler*in",s:{A:"Andreas Müller",B:null,C:null,D:null,E:null,F:null,G:null,H:null,I:null,K:null,L:null,M:null,N:null,O:null,P:null,R:null,S:null,T:null,U:null,V:null,W:null,Z:null}},
+  {c:"etwas, das man mieten kann",s:{A:"Auto",B:"Boot",C:"Computer",D:"Dachboden",E:"Elektrogerät",F:"Fahrzeug",G:"Garage",H:"Haus",I:null,K:"Keller",L:"LKW",M:"Moped",N:null,O:"Office",P:"PKW",R:"Raum",S:"Schiff",T:"Traktor",U:null,V:"Van",W:"Wohnung",Z:"Zimmer"}},
+  {c:"etwas, das man sammelt",s:{A:"Autogramme",B:"Briefmarken",C:"CDs",D:"Dosen",E:"Eierkartons",F:"Flaschen",G:"Gummibärchen",H:"Herbarien",I:null,K:"Karten",L:"Löffel",M:"Magnetbilder",N:"Nähnadeln",O:"Obstkisten",P:"Postkarten",R:"Rezepte",S:"Stempel",T:"Tassen",U:null,V:"Vasen",W:"Werkzeug",Z:"Zeitschriften"}},
+  {c:"etwas, das man auf einer langen Autofahrt macht"},
+  {c:"ein Feiertag",s:{A:"Allerheiligen",B:"Bußtag",C:"Cannabisgesetz-Tag",D:"Deutscher Tag",E:"Eid",F:"Fasching",G:"Gründonnerstag",H:"Himmelfahrt",I:null,K:"Karfreitag",L:"Liberation Day",M:"Maifeiertag",N:"Neujahr",O:"Oktoberfest",P:"Pfingsten",R:"Reformationstag",S:"Schuldnerfeiertag",T:"Tag der Deutschen Einheit",U:null,V:"Volksaufstand",W:"Weihnachten",Z:"Zukunftstag"}},
+  {c:"ein Organ",s:{A:"Auge",B:"Bauch",C:null,D:"Darm",E:"Erde",F:"Finger",G:"Gehirn",H:"Herz",I:null,K:"Knie",L:"Leber",M:"Mund",N:"Nase",O:"Organ",P:"Puls",R:"Rücken",S:"Schenkel",T:null,U:null,V:"Veilchen",W:"Wangen",Z:"Zunge"}},
+  {c:"ein Medikament",s:{A:"Aspirin",B:"Bisoprolol",C:"Captopril",D:"Diazepam",E:"Esomeprazol",F:"Furosemid",G:"Gabapentin",H:"Hydrocortison",I:"Insulin",K:"Ketoprofen",L:"Loperamid",M:"Metformin",N:"Naproxen",O:"Omeprazol",P:"Paracetamol",R:"Ramipril",S:"Simvastatin",T:"Tramadol",U:"Unguentum",V:"Valproinsäure",W:"Wirkstoff",Z:"Zidovudin"}},
+  {c:"eine Uhrenmarke",s:{A:"Armani",B:"Breitling",C:"Casio",D:"Doxa",E:"Eterna",F:"Festina",G:"G-Shock",H:"Heuer",I:null,K:"Kaybo",L:"Luminox",M:"Movado",N:"Nixon",O:"Orient",P:"Patek Philippe",R:"Rolex",S:"Seiko",T:"Timex",U:null,V:"Versace",W:null,Z:null}},
+  {c:"ein*e YouTuber*in",s:{A:"Angry Joe",B:"Bibi & Tina",C:"Cleo",D:"Dagi Bee",E:"Einfach Hansi",F:"Fynn",G:"Griga",H:"Hannes Jörissen",I:null,K:"Kurzgesagt",L:"Laserluca",M:"MrBeast",N:"Nebenan",O:"Onion",P:"Paluten",R:"Rezo",S:"Schattenblick",T:"TeamTotal",U:null,V:"Veritasium",W:"Wolffshirn",Z:"ZDFneo"}},
+  {c:"etwas im Weltall",s:{A:"Asteroid",B:"Black Hole",C:"Comet",D:"Dunkle Materie",E:"Erdmond",F:"Fotone",G:"Galaxie",H:"Himmelskörper",I:"Interstellar",K:"Komet",L:"Luna",M:"Mars",N:"Neutronenstern",O:"Orbit",P:"Planetenring",R:"Raumsonde",S:"Stern",T:"Teleskop",U:"Universum",V:"Venus",W:"Wolke",Z:"Zwergplanet"}},
+  {c:"etwas in der Küche",s:{A:"Abtropfkorb",B:"Bratpfanne",C:"Colander",D:"Dampfgarer",E:"Eieruhr",F:"Fleischwolf",G:"Gefriertruhe",H:"Herdbrett",I:"Induktionsherd",K:"Kochtopf",L:"Löffel",M:"Mikrowelle",N:"Nudelholz",O:"Ofenblech",P:"Pfannenwender",R:"Reibe",S:"Schnellkochtopf",T:"Teebereiter",U:"Untersetzer",V:"Vorratsdose",W:"Wok",Z:"Zwiebelmesser"}},
+  {c:"eine Hauptstadt",s:{A:"Amsterdam",B:"Berlin",C:"Copenhagen",D:"Dresden",E:"Erfurt",F:"Frankfurt am Main",G:"Graz",H:"Hamburg",I:"Istanbul",K:"Kiel",L:"Leipzig",M:"München",N:"Nürnberg",O:"Oslo",P:"Paris",R:"Rom",S:"Stuttgart",T:"Tokio",U:"Ulaanbaatar",V:"Vienna",W:"Warschau",Z:"Zürich"}},
+  {c:"ein Flugzeugtyp",s:{A:"Airbus",B:"Boeing",C:"Cessna",D:"Dornier",E:"Embraer",F:"Fokker",G:"Gulfstream",H:"Helikopter",I:null,K:"Kawasaki",L:"Learjet",M:"Mitsubishi",N:null,O:null,P:"Piper",R:"Ryanair",S:"Saab",T:"Tupolev",U:null,V:null,W:null,Z:null}},
+  {c:"ein Waldtier",s:{A:"Adler",B:"Biber",C:"Cobra",D:"Dachs",E:"Eichhörnchen",F:"Fuchs",G:"Gans",H:"Hase",I:null,K:"Kater",L:"Luchs",M:"Maus",N:"Nashorn",O:"Ochse",P:"Pferd",R:"Reh",S:"Schaf",T:"Taube",U:null,V:"Vogel",W:"Wolf",Z:"Ziege"}},
+  {c:"etwas beim Arzt",s:{A:"Allergie",B:"Blutdruck",C:"Chirurg",D:"Diagnose",E:"Erkältung",F:"Fieber",G:"Grippe",H:"Husten",I:"Impfung",K:"Krankenhaus",L:"Leber",M:"Medikament",N:"Nase",O:"Operation",P:"Prüfung",R:"Rezept",S:"Schmerz",T:"Therapie",U:"Untersuchung",V:"Verband",W:"Wunde",Z:"Zahnarzt"}},
+  {c:"eine Möbelhaus-Kette",s:{A:null,B:"BILLY",C:null,D:"DREHSTUHL",E:null,F:"FLURSCREENER",G:"GRUNDIG",H:"HELMER",I:"IKEA",K:"KALLAX",L:"LACK",M:"MALM",N:null,O:"OXBERG",P:"PAX",R:"RÄTTAN",S:"STOCKHOLM",T:"TROFAST",U:null,V:"VARAVARA",W:"WEISS",Z:"ZUGRIFF"}},
+  {c:"ein Schulfach",s:{A:"Aufgabenstellung",B:"Biologie",C:"Chemie",D:"Deutsch",E:"Englisch",F:"Französisch",G:"Geschichte",H:null,I:null,K:"Kunst",L:"Latein",M:"Mathematik",N:null,O:null,P:"Politik",R:null,S:"Sport",T:"Technik",U:"Ungarisch",V:"Verwaltung",W:"Wirtschaft",Z:"Zeichnen"}},
+  {c:"ein Ballsport",s:{A:"American Football",B:"Basketball",C:"Cricket",D:"Darts",E:null,F:"Frisbee",G:"Golf",H:"Handball",I:null,K:"Korfball",L:null,M:"Minitennis",N:null,O:null,P:"Polo",R:"Rugby",S:"Softball",T:"Tennis",U:null,V:"Volleyball",W:null,Z:"Zapball"}},
+  {c:"etwas, das man einstöpselt",s:{A:"Adapter",B:"Batteriekontakt",C:"Chargierstecker",D:"Dose",E:"Einschalter",F:"Füllstopfen",G:"Gummistopfen",H:"Hohlstecker",I:null,K:"Klinkenstecker",L:"Ladekabel",M:"Mikrofon",N:null,O:null,P:"Plug",R:"Rauchmelder",S:"Stecknadel",T:"Türstopper",U:"USB-Stick",V:"Verlängerungskabel",W:"Wasserhahn",Z:"Zapfen"}},
+  {c:"ein Beruf im Krankenhaus",s:{A:"Anästhesist",B:"Biologe",C:null,D:"Diabetologe",E:"Ergotherapeut",F:"Famulantenarzt",G:"Gynäkologe",H:"Hebamme",I:"Internist",K:"Kardiologe",L:"Laborant",M:"Mediziner",N:"Narkosepfleger",O:null,P:"Pflegekraft",R:"Radiologe",S:"Sanitäter",T:"Therapeut",U:null,V:"Verwaltungsfachkraft",W:"Wundmanager",Z:"Zahnarzt"}},
+  {c:"eine Band oder Musiker*in",s:{A:"Apache 207",B:"Beatsteaks",C:"Culcha Candela",D:"Die Toten Hosen",E:"Eisblume",F:"Fettes Fett",G:"Gangstercrew",H:"Herbert Grönemeyer",I:null,K:"Kraftklub",L:"Lindemann",M:"Max Herre",N:null,O:"Otto Waalkes",P:"Peter Maffay",R:"Rammstein",S:"Sasha",T:"Till Lindemann",U:null,V:"Vanilla Fudge",W:"Wolfgang Amadeus Mozart",Z:"Zappala"}},
+  {c:"ein Schiffstyp",s:{A:"Ambulanzschiff",B:"Bahnschiff",C:"Catamaran",D:"Dampfer",E:"Eisbrecher",F:"Fähre",G:"Gleitboot",H:"Hochseeschiff",I:null,K:"Küstenwache",L:"Lastkahn",M:"Motorschiff",N:"Nahverkehrsschiff",O:"Öltanker",P:"Passagierschiff",R:"Rennboot",S:"Segelschiff",T:"Tanker",U:"Unterseeboot",V:"Versorger",W:"Wasserflugzeug",Z:"Zugfähre"}},
+  {c:"etwas, das dich sofort wütend macht"},
+  {c:"eine Zimmerpflanze",s:{A:"Aloe Vera",B:"Begonie",C:"Cactus",D:"Drachenbaum",E:"Efeu",F:"Ficus",G:"Gummibaum",H:"Heidekraut",I:null,K:"Kakteen",L:"Lilie",M:"Monstera",N:"Nepenthes",O:"Orchidee",P:"Pflanzenschale",R:"Rose",S:"Späthie",T:"Tulpe",U:"Ulme",V:"Veilchen",W:"Wacholder",Z:"Zierkresse"}},
+  {c:"etwas Typisches, das dein*e Sitznachbar*in macht"},
+  {c:"ein Wintersport",s:{A:"Alpin",B:"Biathlon",C:"Curling",D:"Doping",E:"Eishockey",F:"Freestyle",G:"Golf",H:"Hochsprung",I:"Inlineskaten",K:"Kunstlauf",L:"Langlauf",M:"Mogeln",N:"Nordic Walking",O:"Olympia",P:"Paddeln",R:"Rodeln",S:"Skifahren",T:"Tennis",U:"Unterwasserball",V:"Volleyball",W:"Wandern",Z:"Zumba"}},
+  {c:"eine Nuss",s:{A:"Apfelkern",B:"Baumnuss",C:"Cashew",D:"Dattel",E:"Erdnuss",F:"Fichte",G:"Gras",H:"Haselnuss",I:null,K:"Kastanie",L:"Linde",M:"Mandel",N:"Nuss",O:"Oliven",P:"Pinie",R:"Rinde",S:"Sonnenblume",T:"Tanne",U:null,V:null,W:"Weide",Z:null}},
+  {c:"ein Wort, das cooler klingt, als es ist"},
+  {c:"ein schnelles Tier",s:{A:"Affe",B:"Bär",C:"Camel",D:"Dachs",E:"Eichhörnchen",F:"Fuchs",G:"Gans",H:"Hase",I:null,K:"Kuh",L:"Löwe",M:"Maus",N:"Nashorn",O:"Otter",P:"Pferd",R:"Ratte",S:"Schwein",T:"Taube",U:"Uhu",V:"Vogel",W:"Wal",Z:"Ziege"}},
+  {c:"eine schlechte Angewohnheit"},
+  {c:"etwas aus Holz",s:{A:"Anker",B:"Brett",C:"Couch",D:"Dach",E:"Eiche",F:"Fenster",G:"Gartenbank",H:"Hocker",I:null,K:"Kiste",L:"Lade",M:"Möbel",N:"Nagel",O:"Ofen",P:"Pfosten",R:"Regal",S:"Schrank",T:"Tisch",U:null,V:"Vase",W:"Wanne",Z:"Zaun"}},
+  {c:"ein werkzeug aus dem baumarkt",s:{A:"Akku-Schrauber",B:"Bohrer",C:"Cutter",D:"Drahtzieher",E:"Eisen",F:"Feile",G:"Gabelstapler",H:"Hammer",I:null,K:"Kreissäge",L:"Lochsäge",M:"Meißel",N:null,O:null,P:"Pelle",R:"Reißnagel",S:"Schere",T:"Tacker",U:null,V:"Vernichter",W:"Winkelschleifer",Z:"Zange"}},
+  {c:"eine Automarke",s:{A:"Audi",B:"BMW",C:"Citroën",D:"Dacia",E:"Eagle",F:"Ferrari",G:"GMC",H:"Honda",I:"Infiniti",K:"Kia",L:"Lexus",M:"Mercedes-Benz",N:"Nissan",O:"Opel",P:"Porsche",R:"Renault",S:"Skoda",T:"Toyota",U:null,V:"Volkswagen",W:"Wartburg",Z:null}},
+  {c:"eine Märchenfigur",s:{A:"Aschenputtel",B:"Bambi",C:"Cinderella",D:"Dornröschen",E:"Elsa",F:"Froschkönig",G:"Grimm",H:"Hänsel und Gretel",I:null,K:"Königsleuten",L:"Lämmchen",M:"Märchenerzähler",N:"Nils Holgersson",O:"Oma",P:"Prinzessin",R:"Rotkäppchen",S:"Schneewittchen",T:null,U:null,V:null,W:"Weißer Wolf",Z:"Zwergen"}},
+  {c:"ein gegenstand auf dem schreibtisch",s:{A:"Aktenordner",B:"Buchstifter",C:"Computer",D:"Draht",E:"Eieruhr",F:"Füller",G:"Gummiband",H:"Heftklammer",I:"Inkarnat",K:"Klebestift",L:"Laptop",M:"Magnet",N:"Notizblock",O:"Ordner",P:"Papierkorb",R:"Rechner",S:"Stift",T:"Tastatur",U:"Unterlage",V:"Visitenkarte",W:"Wecker",Z:"Zeitung"}},
+  {c:"einen Typ Mensch im Fitnessstudio"},
+  {c:"etwas, das du beim letzten date falsch gemacht hast"},
+  {c:"etwas Weiches",s:{A:"Apfel",B:"Bett",C:"Creme",D:"Dusche",E:"Ei",F:"Fleece",G:"Gummi",H:"Honig",I:"Insel",K:"Kissen",L:"Lammfell",M:"Mousse",N:"Nebel",O:"Obst",P:"Plüsch",R:"Rauch",S:"Seide",T:"Tee",U:"Ultraschall",V:"Vanille",W:"Watte",Z:"Zucker"}},
+  {c:"eine regel, die für dich nicht gilt"},
+  {c:"ein Vorname",s:{A:"Anna",B:"Bernd",C:"Claudia",D:"Dieter",E:"Elke",F:"Frank",G:"Gabriele",H:"Heinz",I:"Ingrid",K:"Klaus",L:"Laura",M:"Monika",N:"Nicole",O:"Oliver",P:"Peter",R:"Robert",S:"Stefan",T:"Thomas",U:"Ulrike",V:"Volkmar",W:"Wolfgang",Z:"Zacharias"}},
+  {c:"ein Belag aufs Brot",s:{A:"Apfel",B:"Butter",C:"Chutney",D:"Dattelmus",E:"Erdnussbutter",F:"Fruchtaufstrich",G:"Grillkäse",H:"Honig",I:null,K:"Käse",L:"Leberwurst",M:"Marmelade",N:"Nussmus",O:"Olivenpaste",P:"Pesto",R:"Rahm",S:"Schinken",T:"Tomate",U:null,V:null,W:"Wurst",Z:"Zwiebel"}},
+  {c:"eine Käsesorte",s:{A:"Appenzeller",B:"Brie",C:"Camembert",D:"Dauphinois",E:"Emmentaler",F:"Fontina",G:"Gouda",H:"Havarti",I:null,K:"Käsefondue",L:"Limburger",M:"Mozzarella",N:"Neufchâtel",O:"Ossau-Iraty",P:"Parmesan",R:"Reblochon",S:"Schweizerkäse",T:"Tilsiter",U:null,V:"Vacherin",W:"Weißlächelkäse",Z:"Ziegenkäse"}},
+  {c:"ein Zeichentrickfilm",s:{A:"Aladdin",B:"Batman",C:"Casper",D:"DuckTales",E:"Eurekas",F:"Futurama",G:"Garfield",H:"He-Man",I:"Inspector Gadget",K:"Kim Possible",L:"Lilo & Stitch",M:"Mickey Mouse",N:"Naruto",O:"Obelix",P:"Popeye",R:"Rick und Morty",S:"SpongeBob Schwammkopf",T:"Tom und Jerry",U:"Unicorn Academy",V:"Voltron",W:"Winnie Puuh",Z:"Zorro"}},
+  {c:"etwas im Gesicht",s:{A:"Augenbraue",B:"Backe",C:"Creme",D:"Dusche",E:"Erde",F:"Falten",G:"Grieß",H:"Haarfarbe",I:"Iris",K:"Kinn",L:"Lippe",M:"Mundwinkel",N:"Nase",O:"Oberlippe",P:"Puder",R:"Rötung",S:"Sonne",T:"Taschentuch",U:"Unterlippe",V:"Veilchencreme",W:"Wimper",Z:"Zahnpasta"}},
+  {c:"eine geometrische Form",s:{A:"Apfel",B:"Ball",C:"Circle",D:"Dreieck",E:"Ellipse",F:"Fünfeck",G:"Grafik",H:"Hund",I:"Insekt",K:"Kreis",L:"Linie",M:"Mond",N:"Nase",O:"Octagon",P:"Punkt",R:"Rechteck",S:"Stern",T:"Trapez",U:"Uhr",V:"Viereck",W:"Würfel",Z:"Zylinder"}},
+  {c:"eine Handymarke",s:{A:"Alcatel",B:"BlackBerry",C:"Casio",D:"Doro",E:"Energizer",F:"Fujitsu",G:"Gigaset",H:"Huawei",I:"iRobot",K:"Kodak",L:"LG",M:"Motorola",N:"Nokia",O:"Oppo",P:"Panasonic",R:"Realme",S:"Samsung",T:"TCL",U:"Ulefone",V:"Vertu",W:"Wiko",Z:null}},
+  {c:"ein Wort, das dich beschreibt"},
+  {c:"ein Salat",s:{A:"Apfel-Salat",B:"Blumenkohl-Salat",C:"Carpaccio",D:"Dattelsalat",E:"Eichblatt-Salat",F:"Fenchelsalat",G:"Grünkohlsalat",H:"Himbeersalat",I:"Inselfruchtsalat",K:"Krautsalat",L:"Linsensalat",M:"Mangoldsalat",N:"Nudelsalat",O:"Oliven-Salat",P:"Paprikasalat",R:"Rucolasalat",S:"Spinatsalat",T:"Tomatensalat",U:"Ungarischer Salat",V:"Vinaigrette-Salat",W:"Wurzelfruchtsalat",Z:"Zucchini-Salat"}},
+  {c:"eine Wüste",s:{A:"Arabische Wüste",B:"Bodélé-Düne",C:"Chott",D:"Danakil-Wüste",E:"Eiswüste",F:"Felsenwüste",G:"Gobi",H:"Hammada",I:"Inselwüste",K:"Kalahari",L:"Libysche Wüste",M:"Makdi",N:"Namib",O:"Oasenoase",P:"Pustynja",R:"Rub' al-Chali",S:"Sahara",T:"Taklamakan",U:"Udston-Wüste",V:"Vakuumwüste",W:"Wüstensteppe",Z:"Zentralsandgebiet"}},
+  {c:"ein Charakterzug",s:{A:"Akribisch",B:"Befangen",C:"Charakterstark",D:"Dankbar",E:"Ehrgeizig",F:"Fleißig",G:"Gutmütig",H:"Hilfsbereit",I:"Idealistisch",K:"Kreativ",L:"Loyal",M:"Mutig",N:"Neugierig",O:"Optimistisch",P:"Pünktlich",R:"Respektvoll",S:"Stur",T:"Treue",U:"Unhöflich",V:"Vertrauenswürdig",W:"Witzig",Z:"Zufrieden"}},
+  {c:"eine Ausrede, um einen Termin abzusagen"},
+  {c:"eine Süßigkeit",s:{A:"Apfelringe",B:"Bonbon",C:"Chocolat",D:"Donnerwunder",E:"Erdnussriegel",F:"Frischekaugummi",G:"Gummibärchen",H:"Honigkuchenpferd",I:null,K:"Karamelle",L:"Lutscher",M:"Marzipan",N:"Nougat",O:"Orangensaftgummi",P:"Praline",R:"Riegel",S:"Schokoriegel",T:"Toffee",U:null,V:"Vanillekipferl",W:"Waffeleis",Z:"Zuckerschleim"}},
+  {c:"etwas, das man nie zurückbekommt, wenn man es verleiht"},
+  {c:"ein Kontinent",s:{A:"Afrika",B:null,C:null,D:null,E:null,F:null,G:null,H:null,I:null,K:null,L:null,M:null,N:null,O:null,P:null,R:null,S:null,T:null,U:null,V:null,W:null,Z:null}},
+  {c:"etwas Schweres",s:{A:"Anker",B:"Bagger",C:"Container",D:"Dampfer",E:"Eisen",F:"Fahrrad",G:"Gabelstapler",H:"Hebebühne",I:null,K:"Kran",L:"Lastwagen",M:"Molotowcocktail",N:"Nagel",O:"Ölplattform",P:"Pkw",R:"Raupenfahrzeug",S:"Schiff",T:"Traktor",U:null,V:"Vollblutpferd",W:"Wasserball",Z:"Zug"}},
 ];
+/* CATALOG:END */
 
 /* Buchstaben-Pool: häufige, gut spielbare (ohne Q, X, Y) */
 const LETTERS = "ABCDEFGHIKLMNOPRSTUVWZ".split("");
 
-const state = { goal:20, timerOn:false, seconds:10, score1:0, score2:0, round:0, phase:"idle", lastCat:null, awardedTo:null };
-let letterTimeout=null, autoTimeout=null;
+const state = { goal:20, timerOn:false, seconds:10, score1:0, score2:0, round:0, phase:"idle", lastCat:null, awardedTo:null, curCat:null, curLetter:null, solved:false };
+let letterTimeout=null, autoTimeout=null, autoNextTimeout=null;
 
 const $ = id => document.getElementById(id);
 const rnd = a => a[Math.floor(Math.random()*a.length)];
 const vibrate = p => { if(navigator.vibrate) try{navigator.vibrate(p);}catch(e){} };
-function clearTimers(){ clearTimeout(letterTimeout); clearTimeout(autoTimeout); letterTimeout=autoTimeout=null; }
+function clearTimers(){ clearTimeout(letterTimeout); clearTimeout(autoTimeout); clearTimeout(autoNextTimeout); letterTimeout=autoTimeout=autoNextTimeout=null; }
 function show(s){ ["start","game","win"].forEach(x=>$(x).classList.toggle("hidden", x!==s)); }
 
 /* ---------- Segment- & Toggle-Bindings ---------- */
@@ -628,12 +902,13 @@ $("startBtn").addEventListener("click", startGame);
 /* ---------- Spiel steuern ---------- */
 function startGame(){
   clearTimers();
-  Object.assign(state,{score1:0,score2:0,round:0,phase:"idle",lastCat:null,awardedTo:null});
+  Object.assign(state,{score1:0,score2:0,round:0,phase:"idle",lastCat:null,awardedTo:null,curCat:null,curLetter:null,solved:false});
   syncScores();
   document.querySelectorAll(".goalNum").forEach(el=>el.textContent=state.goal);
   syncTimerUI();
   $("category").textContent="Bereit?";
   $("letter").classList.add("hidden"); $("dots").classList.add("hidden"); $("timerRing").classList.add("hidden");
+  renderSolve();
   $("nextBtn").textContent="▶ Erste Frage"; $("nextBtn").disabled=false;
   $("roundNum").textContent=1;
   setStage("idle");
@@ -673,9 +948,10 @@ function newRound(){
   let cat; do{ cat=rnd(CATEGORIES); }while(cat===state.lastCat && CATEGORIES.length>1);
   state.lastCat=cat;
   const chosen = rnd(LETTERS);
+  state.curCat=cat; state.curLetter=chosen; state.solved=false;
 
   const catEl=$("category");
-  catEl.textContent = cat.charAt(0).toUpperCase()+cat.slice(1);
+  catEl.textContent = cat.c.charAt(0).toUpperCase()+cat.c.slice(1);
   catEl.classList.remove("swap"); void catEl.offsetWidth; catEl.classList.add("swap");
 
   const letterEl=$("letter");
@@ -683,6 +959,7 @@ function newRound(){
   $("dots").classList.remove("hidden");
   $("timerRing").classList.add("hidden");
   $("nextBtn").disabled=true; $("nextBtn").textContent="…";
+  renderSolve();
   vibrate(15);
 
   letterTimeout=setTimeout(()=>{
@@ -692,10 +969,22 @@ function newRound(){
     state.phase="showing-letter";
     setStage("open");
     $("nextBtn").disabled=false; $("nextBtn").textContent="▶ Nächste Frage";
+    renderSolve();
     vibrate([25,35,25]);
     if(state.timerOn) startCountdown();
   }, 2000);
 }
+
+/* ---------- Lösung (auf Knopfdruck) ---------- */
+function renderSolve(){
+  const btn=$("solveBtn"), ans=$("solveAnswer");
+  const active = state.phase==="showing-letter" && state.awardedTo===null;
+  const sol = active && state.curCat && state.curCat.s ? state.curCat.s[state.curLetter] : null;
+  if(!sol){ btn.classList.add("hidden"); ans.classList.add("hidden"); return; }
+  if(state.solved){ ans.textContent="💡 "+sol; ans.classList.remove("hidden"); btn.classList.add("hidden"); }
+  else { ans.classList.add("hidden"); btn.classList.remove("hidden"); }
+}
+$("solveBtn").addEventListener("click", ()=>{ state.solved=true; vibrate(12); renderSolve(); });
 
 /* ---------- Auto-Timer ---------- */
 function startCountdown(){
@@ -722,8 +1011,10 @@ function addPoint(p){
   const pillar=$(p===1?"pillar1":"pillar2");
   pillar.classList.remove("flash"); void pillar.offsetWidth; pillar.classList.add("flash");
   setStage("scored", p);
+  renderSolve();
   vibrate(20);
-  checkWin();
+  // Gewonnen? sonst nach 2 s automatisch die nächste Runde — ohne manuellen Klick.
+  if(!checkWin()){ autoNextTimeout=setTimeout(newRound, 2000); }
 }
 function removePoint(p){
   let changed=false;
@@ -731,10 +1022,11 @@ function removePoint(p){
   if(p===2 && state.score2>0){ state.score2--; changed=true; }
   if(!changed) return;
   syncScores(); vibrate(10);
-  // War das der diese Runde vergebene Punkt? → Runde wieder freigeben.
+  // War das der diese Runde vergebene Punkt? → Runde wieder freigeben, Auto-Weiter abbrechen.
   if(state.awardedTo===p){
     state.awardedTo=null;
-    if(state.phase==="showing-letter") setStage("open");
+    clearTimeout(autoNextTimeout); autoNextTimeout=null;
+    if(state.phase==="showing-letter"){ setStage("open"); renderSolve(); }
   }
 }
 $("pillar1").addEventListener("click", e=>{ if(e.target.classList.contains("p-minus"))return; addPoint(1); });
@@ -745,13 +1037,14 @@ document.querySelectorAll(".p-minus").forEach(b=>b.addEventListener("click", e=>
 function checkWin(){
   let w=null;
   if(state.score1>=state.goal) w=1; else if(state.score2>=state.goal) w=2;
-  if(!w) return;
+  if(!w) return false;
   clearTimers(); state.phase="done";
   $("winTitle").textContent = w===1 ? "Links gewinnt! 🎉" : "Rechts gewinnt! 🎉";
   $("winTitle").style.color = w===1 ? "var(--p1)" : "var(--p2)";
   $("winScore").innerHTML = `<span class="s1">${state.score1}</span><span class="sep">:</span><span class="s2">${state.score2}</span>`;
   vibrate([80,60,80,60,140]);
   setTimeout(()=>show("win"), 380);
+  return true;
 }
 $("rematchBtn").addEventListener("click", startGame);
 $("winHomeBtn").addEventListener("click", ()=>{ clearTimers(); show("start"); });
