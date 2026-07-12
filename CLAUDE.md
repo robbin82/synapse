@@ -34,12 +34,9 @@ Es gibt **keine Tests und keinen Linter.** Verifikation läuft durch Öffnen von
 
 - **Hosting: GitHub Pages.** Live-URL: **`https://robbin82.github.io/synapse/`**. Quelle: `main` / Root. Ein `git push` auf `main` löst automatisch einen Pages-Build aus (~30–60 s), danach ist die neue `index.html` live. Kein Login, kein Token, kein Build-Schritt.
 - Das Repo `robbin82/synapse` ist **öffentlich** (Pages ist für private Repos nur mit GitHub Pro; ein Wortspiel ohne Secrets darf öffentlich sein).
-- Verifizieren: Body der Live-URL auf einen bekannten `CATEGORIES`-Marker greppen (Cache-Buster-Query anhängen, GitHub-CDN cacht kurz).
-- **Historie:** Früher lief das Hosting über Vercel; das Vercel-Konto wurde 2026-07-12 gelöscht (nach anhaltenden „Blocked"-Deploys wegen Konto-/Team-Chaos). Es gibt kein Vercel mehr — keine `.vercel/`, kein `vercel`-CLI-Deploy.
-- **Die aktuelle Live-URL NICHT annehmen** — Vercels Auto-Alias-Namen (`synapse-<wort>-<wort>.vercel.app`) sind nicht stabil. Immer über `vercel project ls` → Spalte „Latest Production URL" holen. (Stand 2026-07-10: `synapse-delta-two.vercel.app`; die frühere `synapse-silk-three` ist gelöscht → 404.)
-- **Live-Version prüfen:** Body der aktuellen Production-URL auf einen bekannten neuen `CATEGORIES`-Marker greppen; Response-Header `x-vercel-cache`/`age`/`last-modified` verraten, ob ein neuer Deploy angekommen ist.
-- Auto-Deploy kann **spürbar verzögert** sein, und Builds stehen zwischenzeitlich lange auf „building"/`UNKNOWN` — das ist **nicht** automatisch ein Fehler; erst über die echte Production-URL gegenchecken, bevor man auf einen „Stau" schließt oder Deployments löscht.
-- Bei manuellem `vercel --prod`: Ausgabe **nicht** durch `| tail` pipen (puffert bis zum Ende → wirkt fälschlich „hängend"); in eine Logdatei umleiten und lesen.
+- Verifizieren: Body der Live-URL auf einen bekannten `CATEGORIES`-Marker greppen (Cache-Buster-Query anhängen, GitHub-CDN cacht kurz). Nach einem Push ~30–60 s Build-Zeit einplanen, bevor die neue Version erscheint.
+- Pages neu einrichten (falls je nötig): `gh api repos/robbin82/synapse/pages -X POST -f "source[branch]=main" -f "source[path]=/"` (`gh` ist als `robbin82` eingeloggt).
+- **Historie:** Früher lief das Hosting über Vercel; das Vercel-Konto wurde 2026-07-12 gelöscht (nach anhaltenden „Blocked"-Deploys wegen Konto-/Team-Chaos). Es gibt **kein Vercel mehr** — keine `.vercel/`, kein `vercel`-CLI, keine `*.vercel.app`-URLs.
 
 ## Architektur (index.html)
 
