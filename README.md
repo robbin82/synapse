@@ -7,7 +7,9 @@ Eigenständiges Projekt. Reine statische Single-File-App – kein Build, keine A
 ## Features
 - Zwei tippbare Punkte-Säulen links/rechts (für zwei Daumen an einem Handy)
 - **Ein Punkt pro Frage** – nach der Vergabe ist die Runde gesperrt (Minus-Button gibt sie zur Korrektur wieder frei)
-- Großer Katalog aus ~150 Kategorien: Klassiker (Stadt, Land, Tier …) **und** witzig-soziale Fragen
+- **Auto-Weiter:** 2 Sekunden nach einem Punkt kommt automatisch die nächste Kategorie – ohne Klick
+- **Lösung auf Knopfdruck (💡):** kennt keiner ein Wort, zeigt ein Beispiel für Kategorie + Buchstaben (nur bei objektiv lösbaren „Klassiker"-Fragen)
+- Großer Katalog aus **über 480 Kategorien**, per lokalem Qwen-Modell (Ollama) generiert: Klassiker (Stadt, Land, Tier …) **und** witzig-soziale Fragen
 - Zufälliger Buchstabe, der erst **2 Sekunden** nach der Kategorie erscheint (Spannungsaufbau)
 - Wahlweise **Auto-Timer** (8/10/15 s mit Countdown-Ring) oder manueller „Nächste Frage"-Button
 - Haptisches Feedback (Vibration), Bildschirm bleibt wach
@@ -20,19 +22,17 @@ python3 -m http.server 8000
 # http://localhost:8000 im Browser
 ```
 
-## Deployen (Vercel)
+## Live & Deployen (GitHub Pages)
 
-**Variante A – ohne Git (am schnellsten):**
+**Live:** https://robbin82.github.io/synapse/
+
+Gehostet über **GitHub Pages** (Quelle: `main` / Root). Deployen ist einfach:
+
 ```bash
-npm i -g vercel      # einmalig
 cd ~/Developer/synapse
-vercel               # Fragen mit Enter bestätigen
-vercel --prod        # Live-URL
+git add -A && git commit -m "…" && git push
 ```
 
-**Variante B – über GitHub (Auto-Deploy bei jedem Push):**
-1. Repo pushen (`git init` ist bereits erledigt)
-2. Auf vercel.com → „New Project" → Repo importieren
-3. Framework Preset: **Other** (statisch) → Deploy
+Ein Push auf `main` löst automatisch einen Pages-Build aus (~30–60 s), danach ist die neue Version live. Kein Build-Schritt, kein Login, kein Token.
 
-Danach die URL auf dem iPhone öffnen → Teilen → „Zum Home-Bildschirm" für die volle App-Erfahrung.
+Auf dem iPhone: Live-URL öffnen → Teilen → „Zum Home-Bildschirm" für die volle Vollbild-App-Erfahrung.
