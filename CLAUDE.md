@@ -16,8 +16,8 @@ Der **Fragenkatalog wird jedoch vorab per lokalem Qwen (Ollama) generiert** — 
 # Lokal testen (kein Build nötig)
 python3 -m http.server 8000    # → http://localhost:8000
 
-# Fragenkatalog per lokalem Qwen neu generieren (Ollama muss laufen: qwen3.6:35b-mlx)
-node tools/generate-catalog.mjs            # bestehende Kategorien + Qwen-Lösungen + ~25 neue je Sorte
+# Fragenkatalog per lokalem Qwen neu generieren (Ollama muss laufen: qwen3.8:27b-mlx)
+node tools/generate-catalog.mjs            # bestehende Kategorien + Qwen-Lösungen + 30 neue je Sorte (`--gen`-Default)
 node tools/generate-catalog.mjs --gen 0    # nur Lösungen, keine neuen Kategorien
 node tools/generate-catalog.mjs --limit 3  # Schnelltest (nur 3 Klassiker)
 #   → schreibt tools/catalog.generated.js; danach den CATEGORIES-Block zwischen den
@@ -50,7 +50,7 @@ Alles spielt sich in einer Datei ab; die drei Bereiche sind `<style>`, `<body>`-
 
 - **Punktelogik (Kern-Invariante)**: `phase` durchläuft `idle → showing-cat → showing-letter → done`. `addPoint()` zählt nur, wenn `phase==="showing-letter"` **und** `awardedTo===null` – also **ein Punkt pro Frage**. `state.awardedTo` sperrt danach beide Säulen. Nach einem Punkt startet **automatisch** (falls kein Sieg) `autoNextTimeout` → nach 2 s die nächste Runde, ohne „Nächste Frage"-Klick. Der `−`-Button (`removePoint`) gibt den Punkt zur Korrektur frei **und bricht den Auto-Weiter-Timer ab**. `checkWin()` gibt `true/false` zurück (steuert, ob Auto-Weiter armiert wird).
 
-- **Spielinhalt & Lösungs-Feature**: `CATEGORIES` ist ein **Objekt-Array** (kein String-Array mehr!), eingebettet zwischen `/* CATALOG:START */`…`/* CATALOG:END */`. Format: `{c:"eine Stadt", s:{A:"Aachen",…}}` — `s` = pro Buchstabe ein Lösungswort (nur „Klassiker"/objektiv lösbar); **fehlt `s`, ist es eine witzig/soziale Frage ohne Lösung**. `renderSolve()` zeigt den 💡-Lösungs-Button nur, wenn `state.curCat.s[state.curLetter]` existiert und die Runde offen ist (`awardedTo===null`); Klick auf `#solveBtn` setzt `state.solved` und blendet das Wort ein. `LETTERS` = Pool ohne Q/X/Y. **Den Katalog nicht von Hand editieren** — über `tools/generate-catalog.mjs` regenerieren (siehe Befehle).
+- **Spielinhalt & Lösungs-Feature**: `CATEGORIES` ist ein **Objekt-Array** (kein String-Array mehr!), eingebettet zwischen `/* CATALOG:START */`…`/* CATALOG:END */`. Format: `{c:"eine Stadt", s:{A:"Aachen",…}}` — `s` = pro Buchstabe ein Lösungswort (nur „Klassiker"/objektiv lösbar); **fehlt `s`, ist es eine witzig/soziale Frage ohne Lösung**. `renderSolve()` zeigt den 💡-Lösungs-Button nur, wenn `state.curCat.s[state.curLetter]` existiert und die Runde offen ist (`awardedTo===null`); Klick auf `#solveBtn` setzt `state.solved` und blendet das Wort ein. `LETTERS` = Pool ohne J/Q/X/Y. **Den Katalog nicht von Hand editieren** — über `tools/generate-catalog.mjs` regenerieren (siehe Befehle).
 
 - **Einstellungen doppelt**: Segment-Buttons/Toggles existieren auf dem Start-Screen **und** im Overlay (IDs `…Live`). `bindSegment()` verdrahtet beide auf denselben `state`; Änderungen im Overlay müssen über `syncTimerUI`/`.goalNum` zurückgespiegelt werden.
 

@@ -27,7 +27,7 @@ const HTML  = path.join(ROOT, 'index.html');
 const OUT   = path.join(DIR, 'catalog.generated.js');
 const CACHE = path.join(DIR, '.solutions-cache.json');
 
-const MODEL   = 'qwen3.6:35b-mlx';
+const MODEL   = 'qwen3.8:27b-mlx';
 const OLLAMA  = 'http://localhost:11434/api/generate';
 const LETTERS = 'ABCDEFGHIKLMNOPRSTUVWZ'.split('');
 
