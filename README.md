@@ -36,3 +36,7 @@ git add -A && git commit -m "…" && git push
 Ein Push auf `main` löst automatisch einen Pages-Build aus (~30–60 s), danach ist die neue Version live. Kein Build-Schritt, kein Login, kein Token.
 
 Auf dem iPhone: Live-URL öffnen → Teilen → „Zum Home-Bildschirm" für die volle Vollbild-App-Erfahrung.
+
+---
+
+© 2026 nexus-void
