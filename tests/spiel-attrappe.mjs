@@ -43,19 +43,19 @@ function fakeClock() {
   };
 }
 
-export function startApp({ stored = {} } = {}) {
+export function startApp({ stored = {}, language } = {}) {
   const elements = {};
   const el = id => (elements[id] ??= fakeElement());
   el('overlay').classList.add('hidden'); // wie im Markup
-  const document = { getElementById: el, querySelectorAll: () => [], addEventListener() {}, visibilityState: 'visible' };
+  const document = { getElementById: el, querySelectorAll: () => [], addEventListener() {}, visibilityState: 'visible', documentElement: {} };
   const storage = { ...stored };
   const localStorage = { getItem: k => storage[k] ?? null, setItem: (k, v) => { storage[k] = String(v); } };
   const clock = fakeClock();
-  const optional = ['winnerOf', 'voteResult', 'lettersFor', 'drawCategory'];
+  const optional = ['winnerOf', 'voteResult', 'lettersFor', 'drawCategory', 'FOREIGN', 'TEXTS', 'changeSetting', 'currentCatalog'];
   const exports = ['state', 'startGame', 'newRound', 'addPoint', 'removePoint', 'CATEGORIES', 'LETTERS',
     ...optional.map(n => `${n}: typeof ${n} === "undefined" ? undefined : ${n}`)].join(',');
   const api = new Function('document', 'navigator', 'location', 'localStorage', 'setTimeout', 'clearTimeout',
-    `${SCRIPT}\nreturn {${exports}};`)(document, {}, { protocol: 'file:' }, localStorage, clock.setTimeout, clock.clearTimeout);
+    `${SCRIPT}\nreturn {${exports}};`)(document, { language }, { protocol: 'file:' }, localStorage, clock.setTimeout, clock.clearTimeout);
   return { ...api, el, storage, advance: clock.advance };
 }
 

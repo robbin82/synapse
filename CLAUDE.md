@@ -26,6 +26,10 @@ node tools/generate-catalog.mjs --gen 30    # zusätzlich je 30 neue Klassiker u
 node tools/generate-catalog.mjs --limit 3   # Probelauf → tools/catalog.preview.js, Katalog bleibt unberührt
 #   Geprüftes liegt in tools/.verified-cache.json (Re-Run macht dort weiter, --fresh ignoriert ihn).
 
+# Fremdsprachige Kataloge (tools/sprachen/<kürzel>.txt) prüfen bzw. einbetten
+node tools/sprachen.mjs en
+node tools/sprachen.mjs --embed
+
 # Deploy: von Hand nach Vercel (git push veröffentlicht nichts)
 vercel deploy --prod
 ```
@@ -65,6 +69,8 @@ Alles spielt sich in einer Datei ab; die drei Bereiche sind `<style>`, `<body>`-
 - **Tippen** läuft über `pointerdown`, nicht `click`: Es zählt, wer zuerst tippt, nicht wer zuerst loslässt.
 
 - **Katalog**: `CATEGORIES` = `{c:"eine Stadt", s:{A:"Aachen",…}}`; ohne `s` ist es eine soziale Frage ohne Lösung. **Nicht von Hand editieren.** Falsche Lösung gefunden → Wort in `tools/gesperrt.json` eintragen und `--embed` laufen lassen. Geschlossene Listen (Monate, Bundesländer …) stehen in `tools/katalog.mjs`. `LETTERS` = Pool ohne J/Q/X/Y.
+
+- **Sprachen** (`state.lang`: de, en, es, fr, it, tr; beim ersten Start die des Geräts): Oberflächentexte nur in `TEXTS`, im Markup über `data-t` / `data-t-label`, im Code über `t(key)`. **Nie Text fest ins Spiel schreiben.** Fremde Kataloge stehen in `FOREIGN` (erzeugt aus `tools/sprachen/*.txt`, dort ändern, dann `--embed`), Zugriff immer über `currentCatalog()`. Jede Sprache hat ihren Buchstabenvorrat und eigene gespielte Fragen (`synapse.seen.<kürzel>`).
 
 - **`sw.js`** liefert die App sofort aus dem Cache und lädt die neue Fassung im Hintergrund: Nach einem Deploy sieht man sie **erst beim zweiten Öffnen**. Nur Caches mit Präfix `synapse-` anfassen.
 
