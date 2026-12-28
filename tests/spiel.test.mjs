@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startApp, startOpenRound } from './spiel-attrappe.mjs';
@@ -424,3 +425,9 @@ for (const settings of [{ players: 2 }, { players: 2, seating: 'facing', timerOn
     assert.ok(app.state.round > 0);
   });
 }
+
+test('Urheber: Rob O’Liva mit Website auf dem Startbildschirm, nirgends nexus-void', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /© 2026 Rob O’Liva · <a href="https:\/\/roboliva\.com" target="_blank" rel="noopener">RobOLiva\.com<\/a>/);
+  assert.doesNotMatch(html, /nexus-void/);
+});

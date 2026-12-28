@@ -79,3 +79,4 @@ Die App ist auf iPhone-Vollbild optimiert; diese Dinge sind bewusst so und beim 
 ## Hinweise
 
 - UI-Text und Kommentare sind durchgehend **deutsch** – dabei bleiben.
+- Urheber ist hier **Rob O’Liva** mit Website RobOLiva.com, nicht nexus-void (Robbin, 28.12.2026; Ausnahme von der allgemeinen Copyright-Regel).

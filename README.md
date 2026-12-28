@@ -40,4 +40,4 @@ Auf dem iPhone: Live-URL öffnen → Teilen → „Zum Home-Bildschirm" für die
 
 ---
 
-© 2026 nexus-void
+© 2026 Rob O’Liva · [RobOLiva.com](https://roboliva.com)
