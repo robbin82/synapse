@@ -11,7 +11,7 @@ Eigenständiges Projekt. Reine statische App – kein Build, keine Abhängigkeit
 - **Keine Wiederholung,** bis alle Kategorien dran waren
 - **Lösung auf Knopfdruck (💡)** bei objektiv lösbaren „Klassikern“; diese ziehen nur Buchstaben, zu denen es eine geprüfte Lösung gibt
 - **465 Kategorien** (324 Klassiker, 141 witzig-soziale Fragen), Lösungen vom lokalen Sprachmodell vorgeschlagen, zweifach geprüft und von Hand durchgesehen
-- Wahlweise **Auto-Timer** (8/10/15 s), Startsignal per Ton (abschaltbar), Vibration, Bildschirm bleibt wach
+- Wahlweise **Auto-Timer** (8/10/15 s), Töne für Start, Punkt und „Zonk“ (abschaltbar), Vibration, Bildschirm bleibt wach
 - Einstellungen bleiben auf dem Gerät gespeichert, nichts wird übertragen
 
 ## Tests

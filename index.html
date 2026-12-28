@@ -1155,7 +1155,7 @@ SEGMENTS.forEach(({key,attr,ids,parse})=>ids.forEach(id=>segButtons(id).forEach(
   btn.addEventListener("click", ()=>{ changeSetting(key, parse(btn.dataset[attr])); vibrate(8); }))));
 ALL_PLAYERS.forEach(p=>$("turnBtn"+p).addEventListener("click", ()=>changeSetting("turn"+p, (state["turn"+p]+90)%360)));
 ["timerToggle","timerToggleLive"].forEach(id=>$(id).addEventListener("change", e=>changeSetting("timerOn", e.target.checked)));
-$("soundToggleLive").addEventListener("change", e=>{ changeSetting("sound", e.target.checked); unlockAudio(); playCue(); });
+$("soundToggleLive").addEventListener("change", e=>{ changeSetting("sound", e.target.checked); unlockAudio(); playSound("letter"); });
 $("startBtn").addEventListener("click", startGame);
 
 /* ---------- Ton: kurzes Startsignal, wenn der Buchstabe erscheint ---------- */
@@ -1167,14 +1167,31 @@ function unlockAudio(){
   audio = audio || new AudioCtor();
   if(audio.state!=="running") audio.resume().catch(e=>console.warn("Ton nicht verfügbar:", e));
 }
-const SIGNAL_LETTER = [660,990], SIGNAL_TIME_UP = [520,260]; // Hz: steigend = los, fallend = Zeit um
-function playCue([fromHz,toHz]=SIGNAL_LETTER){
+/* Alle Klänge werden im Gerät erzeugt. Ein Ton: { at, length (s), from, to (Hz), type, volume, hold (Anteil der Länge mit voller Lautstärke), wobble } */
+const SOUNDS = {
+  letter:  [{ at:0, length:.22, from:660, to:990, type:"triangle", volume:.35 }],
+  timeUp:  [{ at:0, length:.22, from:520, to:260, type:"triangle", volume:.35 }],
+  point:   [{ at:0, length:.9, from:1319, type:"sine", volume:.3 }, { at:0, length:.5, from:2637, type:"sine", volume:.12 }, { at:.09, length:.9, from:1976, type:"sine", volume:.2 }],
+  zonk:    [{ at:0, length:.22, from:311, to:294, type:"sawtooth", volume:.2, hold:.6 }, { at:.22, length:.22, from:294, to:277, type:"sawtooth", volume:.2, hold:.6 }, { at:.44, length:.55, from:277, to:185, type:"sawtooth", volume:.24, hold:.7, wobble:true }],
+};
+function playSound(name){
   if(!audio || !state.sound) return;
-  const t=audio.currentTime, osc=audio.createOscillator(), gain=audio.createGain();
-  osc.type="triangle"; osc.frequency.setValueAtTime(fromHz,t); osc.frequency.exponentialRampToValueAtTime(toHz,t+.08);
-  gain.gain.setValueAtTime(.0001,t); gain.gain.exponentialRampToValueAtTime(.35,t+.01); gain.gain.exponentialRampToValueAtTime(.0001,t+.22);
-  osc.connect(gain).connect(audio.destination);
-  osc.start(t); osc.stop(t+.24);
+  SOUNDS[name].forEach(tone=>playTone(audio, tone));
+}
+function playTone(ctx, {at, length, from, to=from, type, volume, hold=0, wobble=false}){
+  const start=ctx.currentTime+at, end=start+length;
+  const osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(from,start); osc.frequency.exponentialRampToValueAtTime(to, type==="triangle" ? start+.08 : end);
+  gain.gain.setValueAtTime(.0001,start); gain.gain.exponentialRampToValueAtTime(volume,start+.01); gain.gain.setValueAtTime(volume,start+Math.max(.01,length*hold)); gain.gain.exponentialRampToValueAtTime(.0001,end);
+  osc.connect(gain).connect(ctx.destination);
+  if(wobble){
+    const lfo=ctx.createOscillator(), depth=ctx.createGain();
+    lfo.frequency.value=7; depth.gain.value=9;
+    lfo.connect(depth).connect(osc.frequency);
+    lfo.start(start); lfo.stop(end);
+  }
+  osc.start(start); osc.stop(end);
 }
 
 /* ---------- Spiel steuern ---------- */
@@ -1245,7 +1262,7 @@ function revealLetter(){
   setStage("open");
   setNextButton("Nächste Frage");
   renderSolve();
-  playCue();
+  playSound("letter");
   vibrate([25,35,25]);
   if(state.timerOn) startCountdown();
 }
@@ -1314,7 +1331,7 @@ function buzz(p){
   renderSolve();
 }
 function startSpeaking(secondsLeft=SPEAK_SECONDS){
-  if(secondsLeft===0){ playCue(SIGNAL_TIME_UP); vibrate([60,40,60]); startVoting(); return; }
+  if(secondsLeft===0){ playSound("timeUp"); vibrate([60,40,60]); startVoting(); return; }
   state.phase="speaking";
   $("count"+state.buzzer).textContent=secondsLeft;
   renderBuzz();
@@ -1338,6 +1355,7 @@ function settleVote(accepted){
   if(accepted){ state.phase="showing-letter"; setNextButton("Nächste Frage"); awardPoint(p); return; }
   state["score"+p]=Math.max(0, state["score"+p]-1);
   state.out.push(p);
+  playSound("zonk");
   syncScores();
   showRejected();
 }
@@ -1374,6 +1392,7 @@ function awardPoint(p){
   restartAnimation($("fieldScore"+p),"bump");
   tapAreas(p).forEach(area=>restartAnimation(area,"flash"));
   setStage("scored", p);
+  playSound("point");
   renderSolve();
   vibrate(20);
   // Gewonnen? Sonst automatisch die nächste Runde — ohne manuellen Klick.

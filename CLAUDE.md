@@ -70,7 +70,7 @@ Die App ist auf iPhone-Vollbild optimiert; diese Dinge sind bewusst so und beim 
 - `viewport-fit=cover` + `env(safe-area-inset-*)`-CSS-Variablen (`--st/--sb/--sl/--sr`) für Notch/Home-Indicator
 - `100dvh`, `position:fixed`, `overscroll-behavior:none` gegen Scroll-Bounce/Zoom
 - `apple-mobile-web-app-*` Meta-Tags für „Zum Home-Bildschirm hinzufügen" als Vollbild-App
-- `navigator.vibrate`, `navigator.wakeLock` (`keepAwake`) und WebAudio (`playCue`) – nicht überall verfügbar, daher vor Gebrauch prüfen
+- `navigator.vibrate`, `navigator.wakeLock` (`keepAwake`) und WebAudio (`playSound`, Klänge in `SOUNDS`) – nicht überall verfügbar, daher vor Gebrauch prüfen
 
 ## Hinweise
 

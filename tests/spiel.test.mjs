@@ -177,6 +177,29 @@ test('Punktestand fällt nie unter 0; sind alle raus, kommt die nächste Frage',
   assert.deepEqual([app.state.round, app.state.out], [2, []]);
 });
 
+test('Klänge: Zonk nur bei Ablehnung, Bing nur bei Punkt, bei „Ton aus“ nichts', t => {
+  const tones = [];
+  const param = () => ({ setValueAtTime(v) { this.first ??= v; }, exponentialRampToValueAtTime() {} });
+  const node = extra => ({ connect: target => target, start() {}, stop() {}, ...extra });
+  globalThis.AudioContext = class {
+    state = 'running'; currentTime = 0; destination = {};
+    createOscillator() { const osc = node({ frequency: param() }); tones.push(osc); return osc; }
+    createGain() { return node({ gain: param() }); }
+  };
+  t.after(() => { delete globalThis.AudioContext; });
+  const typesAfter = (accepts, sound = true) => {
+    const app = buzzedTable(1, 3);
+    app.advance(3000);
+    app.state.sound = sound;
+    tones.length = 0;
+    app.vote(2, accepts); app.vote(3, accepts);
+    return new Set(tones.map(o => o.type).filter(Boolean));
+  };
+  assert.deepEqual(typesAfter(false), new Set(['sawtooth']));
+  assert.deepEqual(typesAfter(true), new Set(['sine']));
+  assert.deepEqual(typesAfter(true, false), new Set());
+});
+
 test('voteResult: Gleichstand gilt, sonst entscheidet die Mehrheit, sobald sie feststeht', () => {
   const { voteResult } = startApp(TABLE);
   assert.equal(voteResult([false], 2), null);
