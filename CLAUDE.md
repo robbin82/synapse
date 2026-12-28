@@ -56,7 +56,7 @@ Alles spielt sich in einer Datei ab; die drei Bereiche sind `<style>`, `<body>`-
 
 - **Punktelogik**: `phase` = `idle → showing-cat → showing-letter → done`. Ein Punkt pro Frage (`isOpen()`, `awardedTo`). Zu zweit punktet das Antippen sofort (`addPoint`). Im `table`-Layout: `buzz()` → `speaking` (3 s) → `voting` (`castVote`, `voteResult`; Gleichstand und fehlende Stimmen gelten als ✓) → Punkt oder `rejected` (−1, `out`, 1 s Pause gegen versehentliches Drücken) → `showing-letter`.
 
-- **Tempo im `table`-Layout**: `startAnswerTime()` zeigt bei Klassikern nach `THINK_SECONDS` die Lösung (Phase `solution`). `finishQuestion()` wartet auf „Weiter“, nur mit Auto-Timer geht es von allein weiter. Soziale Fragen haben keine Lösung und bleiben offen.
+- **Tempo im `table`-Layout**: `startAnswerTime()` bietet bei Klassikern nach `OFFER_SOLUTION_MS` den Knopf „Lösen“ an; Tippen zeigt die Lösung (Phase `solution`), der Knopf wird zu „Weiter“. `finishQuestion()` wartet auf „Weiter“, nur mit Auto-Timer geht es von allein weiter. Soziale Fragen haben keine Lösung und bleiben offen.
 
 - **Krone**: `state.champion` überlebt `startGame()` (Revanche/„Neue Runde“) und wird nur beim Start vom Startbildschirm gelöscht. Im `table`-Layout bleibt das Spielfeld beim Sieg stehen (`celebrateOnTable`), zu zweit kommt der Sieg-Screen.
 

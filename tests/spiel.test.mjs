@@ -293,11 +293,15 @@ function openTable(category) {
   return app;
 }
 
-test('drückt 3 s niemand: Lösung für beide Seiten, danach wartet das Spiel auf „Weiter“', () => {
+const nextLabel = app => (app.el('nextBtn').disabled ? null : app.el('nextBtn').innerHTML.match(/<span>(.*?)</)[1]);
+
+test('drückt 5 s niemand: „Lösen“ erscheint, zeigt die Lösung und wird zu „Weiter“', () => {
   const app = openTable({ c: 'eine Stadt', s: { A: 'Aachen' } });
-  assert.equal(app.el('nextBtn').disabled, true);
-  app.advance(2999); assert.equal(app.state.phase, 'showing-letter');
-  app.advance(1); assert.equal(app.state.phase, 'solution');
+  app.advance(4999); assert.equal(nextLabel(app), null);
+  app.advance(1); assert.equal(nextLabel(app), 'Lösen');
+  app.advance(60000); assert.equal(app.state.phase, 'showing-letter', 'ohne Tippen kommt keine Lösung');
+  app.el('nextBtn').fire('click');
+  assert.deepEqual([app.state.phase, nextLabel(app)], ['solution', 'Weiter']);
   for (const id of ['solveAnswer', 'solveAnswerMirror']) {
     assert.deepEqual([app.el(id).textContent, app.el(id).classList.contains('hidden')], ['💡 Aachen', false]);
   }
@@ -307,12 +311,29 @@ test('drückt 3 s niemand: Lösung für beide Seiten, danach wartet das Spiel au
   app.el('nextBtn').fire('click'); assert.equal(app.state.round, 2);
 });
 
-test('nach einer Ablehnung haben die anderen wieder 3 s', () => {
+test('auch wenn „Lösen“ schon da ist, kann man noch drücken und hat 3 s zum Aussprechen', () => {
   const app = openTable({ c: 'eine Stadt', s: { A: 'Aachen' } });
-  app.advance(2500); app.el('field1').fire('pointerdown', { target: app.el('field1') });
-  app.advance(3000); app.el('voteNo2').fire('click'); app.el('voteNo3').fire('click');
-  app.advance(1000 + 2999); assert.equal(app.state.phase, 'showing-letter');
-  app.advance(1); assert.equal(app.state.phase, 'solution');
+  app.advance(8000); app.el('field1').fire('pointerdown', { target: app.el('field1') });
+  assert.deepEqual([app.state.phase, nextLabel(app)], ['speaking', null]);
+  app.advance(2999); assert.equal(app.state.phase, 'speaking');
+  app.advance(1); assert.equal(app.state.phase, 'voting');
+});
+
+test('Drücken kurz vor Ablauf: „Lösen“ taucht nicht mitten in der Abstimmung auf', () => {
+  const app = openTable({ c: 'eine Stadt', s: { A: 'Aachen' } });
+  app.advance(4500); app.el('field1').fire('pointerdown', { target: app.el('field1') });
+  app.advance(4000); assert.deepEqual([app.state.phase, nextLabel(app)], ['voting', null]);
+  app.el('voteNo2').fire('click'); app.el('voteNo3').fire('click');
+  app.advance(1000 + 4999); assert.equal(nextLabel(app), null, 'nach der Ablehnung wieder volle 5 s');
+  app.advance(1); assert.equal(nextLabel(app), 'Lösen');
+});
+
+test('mit Auto-Timer kommt die Lösung nach der eingestellten Zeit von allein', () => {
+  const app = startApp({ stored: { 'synapse.settings': '{"players":4,"timerOn":true,"seconds":8}' } });
+  app.startGame(); app.newRound(); app.advance(2999);
+  Object.assign(app.state, { curCat: { c: 'eine Stadt', s: { A: 'Aachen' } }, curLetter: 'A' });
+  app.advance(1 + 8000); assert.equal(app.state.phase, 'solution');
+  app.advance(3000); assert.equal(app.state.round, 2);
 });
 
 test('soziale Frage hat keine Lösung: bleibt offen, „Weiter“ ist sofort da', () => {

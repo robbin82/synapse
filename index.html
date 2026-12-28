@@ -1045,7 +1045,7 @@ const LETTERS = "ABCDEFGHIKLMNOPRSTUVWZ".split("");
 const LETTER_DELAY_MS = 2000;
 const LETTER_DELAY_TABLE_MS = 3000; // 3–4 Spieler: mehr Zeit, damit alle die Kategorie gelesen haben
 const AUTO_NEXT_MS = 2000;
-const THINK_SECONDS = 3; // ab 3 Spielern: drückt so lange niemand, erscheint die Lösung
+const OFFER_SOLUTION_MS = 5000; // ab 3 Spielern: drückt so lange niemand, erscheint der Knopf „Lösen“
 const SOLUTION_MS = 3000; // so lange steht die Lösung da, wenn der Auto-Timer weiterschaltet
 const WIN_SCREEN_DELAY_MS = 380;
 const CROWN_MS = 1500; // Siegerkrone feiern, bevor „Neue Runde“ drückbar wird
@@ -1099,7 +1099,7 @@ function loadSeen(){ const saved=readStored(SEEN_KEY); return new Set(Array.isAr
 
 const state = { ...loadSettings(), score1:0, score2:0, score3:0, score4:0, round:0, phase:"idle", lastCat:null, awardedTo:null, curCat:null, curLetter:null, solved:false, buzzer:null, votes:{}, out:[], champion:null };
 const seenCategories = loadSeen();
-let letterTimeout=null, autoTimeout=null, autoNextTimeout=null, winTimeout=null, buzzTimeout=null;
+let offerTimeout=null, letterTimeout=null, autoTimeout=null, autoNextTimeout=null, winTimeout=null, buzzTimeout=null;
 
 const $ = id => document.getElementById(id);
 const ALL_PLAYERS = [1,2,3,4];
@@ -1124,7 +1124,7 @@ const setHidden = (id, hidden) => views(id).forEach(el=>el.classList.toggle("hid
 const rnd = a => a[Math.floor(Math.random()*a.length)];
 const vibrate = p => { if(navigator.vibrate) navigator.vibrate(p); };
 function restartAnimation(el, name){ el.classList.remove(name); void el.offsetWidth; el.classList.add(name); }
-function clearTimers(){ [letterTimeout,autoTimeout,autoNextTimeout,winTimeout,buzzTimeout].forEach(t=>clearTimeout(t)); buzzTimeout=letterTimeout=autoTimeout=autoNextTimeout=winTimeout=null; }
+function clearTimers(){ [offerTimeout,letterTimeout,autoTimeout,autoNextTimeout,winTimeout,buzzTimeout].forEach(t=>clearTimeout(t)); offerTimeout=buzzTimeout=letterTimeout=autoTimeout=autoNextTimeout=winTimeout=null; }
 function show(s){ ["start","game","win"].forEach(x=>$(x).classList.toggle("hidden", x!==s)); }
 const isOpen = () => state.phase==="showing-letter" && state.awardedTo===null;
 const playerName = p => (layout()==="side" ? ["Links","Rechts"] : COLOR_NAMES)[p-1];
@@ -1233,7 +1233,7 @@ function setNextButton(label, subtle=false){
   btn.classList.toggle("subtle", subtle);
   btn.innerHTML = `<span>${text}</span><span class="next-mirror" aria-hidden="true">${text}</span>`;
 }
-/** Offene Frage: Ab 3 Spielern erscheint die Lösung von allein, nur soziale Fragen brauchen dort „Weiter“. */
+/** Offene Frage: Ab 3 Spielern kommt „Lösen“ erst nach OFFER_SOLUTION_MS; soziale Fragen haben keine Lösung, dort steht gleich „Weiter“. */
 function showNextButton(){
   if(layout()!=="table") setNextButton("Nächste Frage");
   else setNextButton(state.curCat.s ? null : "Weiter", true);
@@ -1314,7 +1314,7 @@ function renderSolve(){
   if(sol) views("solveAnswer").forEach(el=>{ el.textContent="💡 "+sol; });
 }
 solveButtons.forEach(btn=>btn.addEventListener("click", ()=>{ state.solved=true; vibrate(12); renderSolve(); }));
-/** Ab 3 Spielern, wenn niemand drückt oder alle raus sind. */
+/** Ab 3 Spielern: auf „Lösen“ oder wenn alle raus sind. Der Knopf wird zu „Weiter“. */
 function showSolution(){
   stopCountdown();
   Object.assign(state,{phase:"solution", solved:true});
@@ -1325,9 +1325,11 @@ function showSolution(){
 /* ---------- Auto-Timer ---------- */
 /** Bedenkzeit, solange der Punkt frei ist. */
 function startAnswerTime(){
-  if(layout()==="table" && state.curCat.s) startCountdown(THINK_SECONDS, showSolution);
-  else if(state.timerOn) startCountdown(state.seconds, newRound);
+  const canSolve = canOfferSolution();
+  if(canSolve) offerTimeout=setTimeout(()=>setNextButton("Lösen"), OFFER_SOLUTION_MS);
+  if(state.timerOn) startCountdown(state.seconds, canSolve ? showSolution : newRound);
 }
+const canOfferSolution = () => layout()==="table" && isOpen() && Boolean(state.curCat.s);
 function startCountdown(seconds, onEnd){
   clearTimeout(autoTimeout);
   const circumference=2*Math.PI*47;
@@ -1341,8 +1343,8 @@ function startCountdown(seconds, onEnd){
   });
   autoTimeout=setTimeout(onEnd, seconds*1000);
 }
-function stopCountdown(){ clearTimeout(autoTimeout); autoTimeout=null; setHidden("timerRing",true); }
-$("nextBtn").addEventListener("click", ()=>{ if($("nextBtn").disabled) return; unlockAudio(); if(state.phase==="done") startGame(); else newRound(); });
+function stopCountdown(){ [autoTimeout,offerTimeout].forEach(t=>clearTimeout(t)); autoTimeout=offerTimeout=null; setHidden("timerRing",true); }
+$("nextBtn").addEventListener("click", ()=>{ if($("nextBtn").disabled) return; unlockAudio(); if(state.phase==="done") startGame(); else if(canOfferSolution()) showSolution(); else newRound(); });
 
 /* ---------- 3–4 Spieler: „Ich hab's!“ und Abstimmung ---------- */
 const voters = () => activePlayers().filter(p=>p!==state.buzzer);

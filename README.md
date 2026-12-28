@@ -7,7 +7,7 @@ Eigenständiges Projekt. Reine statische App – kein Build, keine Abhängigkeit
 ## Features
 - **2 Spieler:** nebeneinander (Säulen links/rechts) oder **gegenüber** (Handy liegt flach, obere Hälfte gedreht). Antippen = Punkt
 - **3–4 Spieler:** Handy in die Mitte, zwei sitzen sich je gegenüber. Jede Hälfte zeigt Frage und Buchstabe, jeder hat einen gleich großen Buzzer am Rand. Drücken hält das Spiel an: 3 s zum Aussprechen, dann stimmen die anderen mit ✓/✗ ab. Angenommen +1, abgelehnt −1 (nie unter 0) und grau bis zur nächsten Frage
-- **Tempo ab 3 Spielern:** Drückt 3 s niemand, erscheint die Lösung. Weiter geht es erst mit „Weiter“ (mit Auto-Timer von allein)
+- **Tempo ab 3 Spielern:** Drückt 5 s niemand, erscheint der Knopf „Lösen“. Er zeigt die Lösung und wird zu „Weiter“ (mit Auto-Timer geht beides von allein)
 - **Krone:** Der Sieger bekommt eine Krone auf seinen Buzzer und behält sie klein, bis jemand anders gewinnt
 - **Auto-Weiter:** 2 Sekunden nach einem Punkt kommt die nächste Kategorie
 - **Keine Wiederholung,** bis alle Kategorien dran waren
