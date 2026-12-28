@@ -46,6 +46,7 @@ function fakeClock() {
 export function startApp({ stored = {} } = {}) {
   const elements = {};
   const el = id => (elements[id] ??= fakeElement());
+  el('overlay').classList.add('hidden'); // wie im Markup
   const document = { getElementById: el, querySelectorAll: () => [], addEventListener() {}, visibilityState: 'visible' };
   const storage = { ...stored };
   const localStorage = { getItem: k => storage[k] ?? null, setItem: (k, v) => { storage[k] = String(v); } };
