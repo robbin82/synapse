@@ -28,7 +28,7 @@ python3 -m http.server 8000
 
 ## Live & Deployen (GitHub Pages)
 
-**Live:** https://robbin82.github.io/synapse/
+**Live:** https://synapse-wortspiel.vercel.app · https://robbin82.github.io/synapse/
 
 Gehostet über **GitHub Pages** (Quelle: `main` / Root). Deployen ist einfach:
 
