@@ -31,7 +31,7 @@ test('jede Sprache hat alle Texte mit denselben Platzhaltern', () => {
       assert.ok(texts[key].length, `${lang}.${key} ist leer`);
       assert.deepEqual(holders(texts[key]), holders(TEXTS.de[key]), `${lang}.${key}`);
     }
-    assert.deepEqual([texts.colors.length, texts.sides.length], [4, 2]);
+    assert.equal(texts.colors.length, 4);
   }
 });
 

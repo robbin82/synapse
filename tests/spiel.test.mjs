@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startApp, startOpenRound } from './spiel-attrappe.mjs';
+import { startApp, startOpenRound, answer } from './spiel-attrappe.mjs';
 
 /* ---------- Regressionen ---------- */
-test('Ziel im Menü gesenkt: der Führende gewinnt, nicht immer Links', () => {
+test('Ziel im Menü gesenkt: der Führende gewinnt, nicht immer Spieler 1', () => {
   const app = startOpenRound();
   Object.assign(app.state, { score1: 12, score2: 18, goal: 10 });
   app.el('closeSettings').fire('click');
-  assert.match(app.el('winTitle').textContent, /^Rechts gewinnt/);
+  assert.equal(app.el('category').textContent, 'Pink gewinnt!');
 });
 
 test('Auto-Timer steht, solange das Menü offen ist', () => {
@@ -32,34 +32,28 @@ test('Auto-Timer im Menü eingeschaltet: gilt schon für die laufende Runde', ()
   app.el('openSettings').fire('click');
   app.el('timerToggleLive').fire('change', { target: { checked: true } });
   app.el('closeSettings').fire('click');
-  app.advance(app.state.seconds * 1000);
+  app.advance((app.state.seconds + 3) * 1000); // bei Klassikern steht vorher 3 s die Lösung
   assert.equal(app.state.round, 2);
 });
 
-test('Punkt kurz vor Timer-Ablauf: trotzdem volle 2 s bis zur nächsten Frage', () => {
+test('Drücken kurz vor Timer-Ablauf: trotzdem volle Zeit und 2 s bis zur nächsten Frage', () => {
   const app = startOpenRound({ timerOn: true });
   app.advance(app.state.seconds * 1000 - 100);
-  app.addPoint(1);
+  answer(app, 1);
   app.advance(1900);
   assert.equal(app.state.round, 1);
   app.advance(100);
   assert.equal(app.state.round, 2);
 });
 
-test('Mini-Schalter nach einem Punkt startet keinen zweiten Countdown', () => {
-  const app = startOpenRound();
-  app.addPoint(1);
-  app.el('timerMini').fire('click');
-  assert.equal(app.el('timerRing').classList.contains('hidden'), true);
-});
 
-test('Abbruch direkt nach dem Siegpunkt: der Sieg-Bildschirm springt nicht mehr auf', () => {
+test('Abbruch direkt nach dem Siegpunkt: „Neue Runde“ taucht nicht im nächsten Spiel auf', () => {
   const app = startOpenRound();
   app.state.score1 = app.state.goal - 1;
-  app.addPoint(1);
-  app.el('homeBtn').fire('click');
-  app.advance(1000);
-  assert.equal(app.el('start').classList.contains('hidden'), false);
+  answer(app, 1);
+  app.el('homeBtn').fire('click'); app.startGame(); app.newRound();
+  app.advance(1600);
+  assert.equal(app.el('nextBtn').disabled, true);
 });
 
 test('Kategorien wiederholen sich erst, wenn alle dran waren', () => {
@@ -71,18 +65,43 @@ test('Kategorien wiederholen sich erst, wenn alle dran waren', () => {
 });
 
 /* ---------- Regeln ---------- */
-test('ein Punkt pro Frage, Minus gibt die Runde wieder frei', () => {
+test('ein Punkt pro Frage, Abziehen gibt die Runde wieder frei', () => {
   const app = startOpenRound();
-  app.addPoint(1); app.addPoint(2);
+  answer(app, 1); answer(app, 2);
   assert.deepEqual([app.state.score1, app.state.score2], [1, 0]);
-  app.removePoint(1); app.addPoint(2);
+  app.removePoint(1); answer(app, 2);
   assert.deepEqual([app.state.score1, app.state.score2], [0, 1]);
 });
 
-test('kein Punkt, bevor der Buchstabe da ist', () => {
+test('kein Buzzern, bevor der Buchstabe da ist', () => {
   const app = startApp();
-  app.startGame(); app.newRound(); app.addPoint(1);
-  assert.equal(app.state.score1, 0);
+  app.startGame(); app.newRound(); app.tap(1);
+  assert.deepEqual([app.state.phase, app.state.buzzer], ['showing-cat', null]);
+});
+
+/* ---------- Zu zweit: gleicher Ablauf wie zu dritt und zu viert ---------- */
+for (const seating of ['side', 'facing']) {
+  test(`zu zweit (${seating}): drücken, 3 s aussprechen, der andere entscheidet`, () => {
+    const app = startOpenRound({ stored: { 'synapse.settings': JSON.stringify({ seating }) } });
+    app.tap(1); app.tap(2);
+    assert.deepEqual([app.state.phase, app.state.buzzer], ['speaking', 1]);
+    app.advance(3000); app.vote(1, true);
+    assert.equal(app.state.phase, 'voting', 'über das eigene Wort stimmt man nicht ab');
+    app.vote(2, true);
+    assert.deepEqual([app.state.score1, app.state.awardedTo], [1, 1]);
+    app.advance(600000); assert.equal(app.state.round, 1, 'wartet auf „Weiter“');
+    app.el('nextBtn').fire('click'); assert.equal(app.state.round, 2);
+  });
+}
+
+test('zu zweit abgelehnt: Minuspunkt und grau, der andere darf noch, danach kommt die Lösung', () => {
+  const app = startOpenRound();
+  app.state.score1 = 5;
+  answer(app, 1, false); app.advance(1000);
+  assert.deepEqual([app.state.score1, app.state.out, app.state.phase], [4, [1], 'showing-letter']);
+  app.tap(1); assert.equal(app.state.phase, 'showing-letter');
+  answer(app, 2, false); app.advance(1000);
+  assert.equal(app.state.phase, 'solution');
 });
 
 test('winnerOf: Gleichstand über dem Ziel entscheidet der nächste Punkt', () => {
@@ -127,8 +146,6 @@ test('zu viert: beide Hälften zeigen dieselbe Frage im selben Moment', () => {
 function buzzedTable(player, players = 4) {
   const app = startApp({ stored: { 'synapse.settings': JSON.stringify({ players }) } });
   app.startGame(); app.newRound(); app.advance(3000);
-  app.tap = p => app.el(`field${p}`).fire('pointerdown', { target: app.el(`field${p}`) });
-  app.vote = (p, accepts) => app.el(`${accepts ? 'voteYes' : 'voteNo'}${p}`).fire('click');
   app.state.score1 = 5;
   app.tap(player);
   return app;
@@ -180,12 +197,13 @@ test('Sieg zu viert: Krone auf dem Buzzer, „Neue Runde“ behält sie, bis jem
   assert.deepEqual(crowned(app), [], 'neues Spiel vom Startbildschirm beginnt ohne Krone');
 });
 
-test('zu zweit: Revanche zeigt die Krone beim letzten Sieger', () => {
+test('Sieg zu zweit: gleiche Krone auf dem Buzzer, bleibt bei „Neue Runde“', () => {
   const app = startOpenRound();
   app.state.score2 = app.state.goal - 1;
-  app.addPoint(2); app.advance(1000);
-  app.el('rematchBtn').fire('click');
-  assert.deepEqual([1, 2].filter(p => app.el(`pillar${p}`).classList.contains('champion')), [2]);
+  answer(app, 2); app.advance(1500);
+  assert.equal(app.state.phase, 'done');
+  app.el('nextBtn').fire('click');
+  assert.deepEqual([app.state.phase, app.state.score2, crowned(app)], ['idle', 0, [2]]);
 });
 
 test('Mehrheit ✗: Minuspunkt, raus für diese Frage, die anderen spielen weiter', () => {
@@ -306,7 +324,7 @@ test('drückt 5 s niemand: „Lösen“ erscheint, zeigt die Lösung und wird zu
   for (const id of ['solveAnswer', 'solveAnswerMirror']) {
     assert.deepEqual([app.el(id).textContent, app.el(id).classList.contains('hidden')], ['💡 Aachen', false]);
   }
-  app.el('field2').fire('pointerdown', { target: app.el('field2') });
+  app.tap(2);
   assert.equal(app.state.phase, 'solution', 'Buzzer sind gesperrt');
   app.advance(60000); assert.equal(app.state.round, 1);
   app.el('nextBtn').fire('click'); assert.equal(app.state.round, 2);
@@ -314,7 +332,7 @@ test('drückt 5 s niemand: „Lösen“ erscheint, zeigt die Lösung und wird zu
 
 test('auch wenn „Lösen“ schon da ist, kann man noch drücken und hat 3 s zum Aussprechen', () => {
   const app = openTable({ c: 'eine Stadt', s: { A: 'Aachen' } });
-  app.advance(8000); app.el('field1').fire('pointerdown', { target: app.el('field1') });
+  app.advance(8000); app.tap(1);
   assert.deepEqual([app.state.phase, nextLabel(app)], ['speaking', null]);
   app.advance(2999); assert.equal(app.state.phase, 'speaking');
   app.advance(1); assert.equal(app.state.phase, 'voting');
@@ -322,7 +340,7 @@ test('auch wenn „Lösen“ schon da ist, kann man noch drücken und hat 3 s zu
 
 test('Drücken kurz vor Ablauf: „Lösen“ taucht nicht mitten in der Abstimmung auf', () => {
   const app = openTable({ c: 'eine Stadt', s: { A: 'Aachen' } });
-  app.advance(4500); app.el('field1').fire('pointerdown', { target: app.el('field1') });
+  app.advance(4500); app.tap(1);
   app.advance(4000); assert.deepEqual([app.state.phase, nextLabel(app)], ['voting', null]);
   app.el('voteNo2').fire('click'); app.el('voteNo3').fire('click');
   app.advance(1000 + 4999); assert.equal(nextLabel(app), null, 'nach der Ablehnung wieder volle 5 s');
@@ -359,8 +377,8 @@ test('gegenüber: beide Hälften zeigen dasselbe, Sieger heißt Blau oder Pink',
   assert.equal(app.el('categoryMirror').textContent, app.el('category').textContent);
   assert.equal(app.el('letterMirror').textContent, app.state.curLetter);
   app.state.score2 = app.state.goal - 1;
-  app.addPoint(2);
-  assert.match(app.el('winTitle').textContent, /^Pink gewinnt/);
+  answer(app, 2);
+  assert.equal(app.el('categoryMirror').textContent, 'Pink gewinnt!');
 });
 
 test('Punkteziel: 5 bis 50 in Fünferschritten, wird gemerkt, bleibt in den Grenzen', () => {
@@ -392,15 +410,14 @@ for (const settings of [{ players: 2 }, { players: 2, seating: 'facing', timerOn
     const pick = list => list[Math.floor(random() * list.length)];
     const click = id => () => app.el(id).fire('click', { target: app.el(id) });
     const players = [1, 2, 3, 4].slice(0, settings.players);
-    const area = settings.players > 2 ? 'field' : 'pillar';
     const actions = [
-      ...players.map(p => () => app.el(`${area}${p}`).fire('pointerdown', { target: app.el('x') })),
+      ...players.map(p => () => app.tap(p)),
       ...players.flatMap(p => [click(`voteYes${p}`), click(`voteNo${p}`), () => app.removePoint(p)]),
-      click('nextBtn'), click('solveBtn'), ...(settings.players === 2 ? [click('timerMini')] : []), // ab 3 Spielern ausgeblendet
+      click('nextBtn'),
       () => { click('openSettings')(); app.advance(random() * 9000); click('closeSettings')(); },
       ...[50, 400, 1000, 2500, 4000].map(ms => () => app.advance(ms)),
     ];
-    const rare = [click('homeBtn'), click('rematchBtn')];
+    const rare = [click('homeBtn'), app.startGame];
     app.startGame();
     for (let step = 0; step < 20000; step++) {
       (random() < 0.002 ? pick(rare) : pick(actions))();
@@ -415,7 +432,6 @@ for (const settings of [{ players: 2 }, { players: 2, seating: 'facing', timerOn
         if (phase === 'done') continue;
         if (timerOn) { assert.ok(app.state.round > round, `Auto-Timer hängt in ${phase}`); continue; }
         if (phase === 'solution' || awardedTo !== null) {
-          assert.ok(settings.players > 2, 'zu zweit geht es nach dem Punkt von allein weiter');
           assert.equal(app.el('nextBtn').disabled, false, '„Weiter“ fehlt');
           app.el('nextBtn').fire('click');
           assert.equal(app.state.phase, 'showing-cat');

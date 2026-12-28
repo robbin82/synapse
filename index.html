@@ -26,10 +26,8 @@
 
     --p1:#2dd4ff;              /* Links: elektrisches Cyan */
     --p1-soft:rgba(45,212,255,.16);
-    --p1-glow:rgba(45,212,255,.55);
     --p2:#ff5db1;             /* Rechts: heißes Pink */
     --p2-soft:rgba(255,93,177,.16);
-    --p2-glow:rgba(255,93,177,.55);
     --p3:#5ef08a;             /* 3. Spieler: Grün */
     --p3-soft:rgba(94,240,138,.14);
     --p4:#b99bff;             /* 4. Spieler: Lila */
@@ -132,41 +130,9 @@
   /* ==================== GAME ==================== */
   /* none: tippen zwei Spieler gleichzeitig, darf der Browser das nicht als Zoom-Geste deuten */
   #game{flex-direction:row;touch-action:none;}
-  .pillar{
-    flex:0 0 21.5%;min-width:72px;position:relative;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;cursor:pointer;overflow:hidden;
-    padding-top:var(--st);padding-bottom:var(--sb);
-    transition:background .12s ease;
-  }
-  .pillar.p1{background:linear-gradient(180deg,var(--p1-soft) 0%,transparent 55%);padding-left:var(--sl);}
-  .pillar.p2{background:linear-gradient(180deg,var(--p2-soft) 0%,transparent 55%);padding-right:var(--sr);}
-  .pillar::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--stroke);}
-  .pillar.p1::after{right:0;}
-  .pillar.p2::after{left:0;}
-  .pillar:active{filter:brightness(1.4);}
-  .pillar.flash{animation:pillarFlash .45s var(--ease);}
-  @keyframes pillarFlash{0%{filter:brightness(2.4);}100%{filter:brightness(1);}}
-  /* Punkt-Sperre: pro Frage nur ein Punkt */
-  .pillar.locked{cursor:default;}
-  .pillar.locked:active{filter:none;}
-  .pillar.dim{opacity:.32;transition:opacity .3s var(--ease);}
-  .pillar.scored .p-score{animation:none;}
-  .pillar.scored .p-hint{color:inherit;opacity:.9;font-weight:800;}
-  .p1.scored .p-hint{color:var(--p1);}
-  .p2.scored .p-hint{color:var(--p2);}
-  .p-name{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
-  .p1 .p-name{color:var(--p1);} .p2 .p-name{color:var(--p2);}
-  .p-score{font-size:clamp(46px,13.5vw,92px);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-2px;transition:transform .3s var(--spring);}
+  @keyframes buzzFlash{0%{filter:brightness(2.4);}100%{filter:brightness(1);}}
+  .p-score{font-variant-numeric:tabular-nums;transition:transform .3s var(--spring);}
   .p-score.bump{transform:scale(1.18);}
-  .p1 .p-score{color:var(--p1);text-shadow:0 0 30px var(--p1-glow);}
-  .p2 .p-score{color:var(--p2);text-shadow:0 0 30px var(--p2-glow);}
-  .p-goal{font-size:12px;color:var(--muted);margin-top:8px;font-weight:600;font-variant-numeric:tabular-nums;}
-  .p-hint{font-size:10.5px;color:var(--muted);position:absolute;bottom:calc(16px + var(--sb));opacity:.55;letter-spacing:.3px;}
-  .p-minus{position:absolute;top:calc(14px + var(--st));background:rgba(0,0,0,.3);border:1px solid var(--stroke);
-    color:var(--text);width:36px;height:36px;border-radius:50%;font-size:22px;font-weight:400;line-height:1;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;transition:.15s;}
-  .p-minus:active{opacity:1;transform:scale(.88);background:rgba(0,0,0,.5);}
-
   .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
     min-width:0;padding:calc(var(--st) + 14px) 12px calc(var(--sb) + 16px);}
 
@@ -214,31 +180,9 @@
     display:flex;align-items:center;justify-content:center;gap:8px;}
   .btn-next:active{transform:scale(.97);}
   .btn-next:disabled{opacity:.4;box-shadow:none;}
-  .mini-toggle{background:var(--surface);border:1px solid var(--stroke);color:var(--muted-2);border-radius:22px;
-    padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;transition:.18s;letter-spacing:.2px;
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
-  .mini-toggle.on{border-color:var(--gold);color:var(--gold);background:rgba(255,207,74,.08);}
-
-  /* Lösung auf Knopfdruck */
-  .solve-btn{margin-top:4px;background:var(--surface);border:1px dashed var(--stroke-strong);color:var(--muted-2);
-    border-radius:20px;padding:9px 18px;font-size:13.5px;font-weight:700;cursor:pointer;letter-spacing:.2px;
-    transition:.15s var(--ease);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
-  .solve-btn:active{transform:scale(.94);color:var(--text);border-color:var(--gold);}
+  /* Lösung */
   .solve-answer{margin-top:6px;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--gold);
     text-shadow:0 0 22px var(--gold-glow);animation:catSwap .35s var(--ease);}
-
-  /* ==================== WIN ==================== */
-  #win{align-items:center;justify-content:center;gap:22px;
-    padding:calc(var(--st) + 20px) 22px calc(var(--sb) + 20px);text-align:center;}
-  .trophy{font-size:88px;animation:letterPop .6s var(--spring);}
-  .win-title{font-size:33px;font-weight:800;letter-spacing:-.8px;}
-  .win-score{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:8px;letter-spacing:-1px;}
-  .win-score .sep{color:var(--muted);margin:0 6px;}
-  .win-buttons{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px;margin-top:8px;}
-  .btn-ghost{background:var(--surface);border:1px solid var(--stroke);color:var(--text);font-weight:700;font-size:16px;
-    border-radius:var(--r-md);padding:17px;cursor:pointer;width:100%;transition:.15s;
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
-  .btn-ghost:active{transform:scale(.97);background:var(--surface-2);}
 
   /* ==================== OVERLAY ==================== */
   #overlay{position:fixed;inset:0;z-index:60;background:rgba(4,4,9,.65);
@@ -253,43 +197,23 @@
   /* ==================== GEGENÜBER (Handy liegt flach, obere Hälfte gedreht) ==================== */
   .face-mirror{display:none;}
   .facing{flex-direction:column !important;}
-  .facing .pillar{flex:0 0 17%;min-width:0;width:100%;display:grid;grid-template-columns:1fr auto 1fr;
-    align-content:center;align-items:center;gap:18px;padding:0 20px;}
-  .facing .pillar.p1{transform:rotate(180deg);padding-bottom:var(--st);background:linear-gradient(0deg,var(--p1-soft),transparent 75%);}
-  .facing .pillar.p2{padding-bottom:var(--sb);background:linear-gradient(0deg,var(--p2-soft),transparent 75%);}
-  .facing .pillar::after{inset:0 0 auto 0;width:auto;height:1px;}
-  .facing .p-name{margin:0;justify-self:end;font-size:14px;}
-  .facing .p-goal{margin:0;justify-self:start;}
-  .facing .p-score{font-size:clamp(46px,8.5dvh,76px);}
-  .facing .p-hint{bottom:8px;left:0;right:0;text-align:center;}
-  .facing .pillar.p1 .p-hint{bottom:calc(8px + var(--st));}
-  .facing .pillar.p2 .p-hint{bottom:calc(8px + var(--sb));}
-  .facing .p-minus{top:12px;left:16px;}
   .facing .center{display:grid;grid-template:minmax(0,1fr) auto minmax(0,1fr) / auto 1fr auto;gap:0 14px;
     padding:0 calc(16px + var(--sr)) 0 calc(16px + var(--sl));min-height:0;justify-content:stretch;}
   .facing .topbar,.facing .controls{display:contents;}
-  .facing .round-pill,.facing .mini-toggle,.facing .cat-label{display:none;}
+  .facing .round-pill,.facing .cat-label{display:none;}
   .facing .face-mirror{display:flex;grid-area:1/1/2/4;transform:rotate(180deg);}
   .facing #openSettings{grid-area:2/1;}
   .facing .btn-next{grid-area:2/2;padding:12px;}
   .facing #homeBtn{grid-area:2/3;}
   .facing .face-main{grid-area:3/1/4/4;}
-  .facing .stage{gap:clamp(6px,1.4dvh,14px);min-height:0;padding-top:10px;}
-  .facing .category{font-size:clamp(18px,5.2vw,25px);min-height:0;}
-  .facing .letter-wrap{width:min(34vw,13.5dvh);height:min(34vw,13.5dvh);}
-  .facing .letter-disc{border-radius:24px;}
-  .facing .letter{font-size:min(23vw,10dvh);}
-  /* fester Platz für die Lösung, damit nichts springt */
-  .facing .solve-slot{height:36px;}
+  .facing .stage{min-height:0;}
   .solve-slot{min-height:44px;display:flex;align-items:center;justify-content:center;}
   .solve-slot > *{margin-top:0;}
 
-  /* ==================== 3–4 SPIELER (wie „Gegenüber“, dazu in jeder Ecke ein Buzzer) ==================== */
-  .buzz,.note{display:none;}
+  /* ==================== BUZZER ==================== */
   .table{--buzz-h:16.4dvh;--disc:min(38vw,17.5dvh);}
-  .table .pillar,.table .solve-btn{display:none;}
   .table #fields{display:contents;}
-  .table .center{padding-top:var(--st);padding-bottom:var(--sb);}
+  .facing .center{padding-top:var(--st);padding-bottom:var(--sb);}
   .table .stage{align-self:stretch;justify-content:flex-start;padding:clamp(8px,2dvh,20px) 0 calc(var(--buzz-h) + 8px);gap:clamp(6px,1.4dvh,14px);}
   .table .category{font-size:clamp(18px,6.2vw,26px);line-height:1.15;flex-shrink:0;text-wrap:balance;}
   /* wird bei langen Kategorien niedriger, damit die Hinweiszeile nie unter die Buzzer rutscht */
@@ -309,11 +233,22 @@
   /* zu dritt: mittig, aber genauso groß wie die anderen, damit niemand im Vorteil ist */
   .table.players-3 .buzz.p3{left:calc(50% - 20.25vw);border-left:3px solid var(--c);border-radius:70px 70px 0 0;}
   .table.players-3 .buzz.p3.out{border-left-style:dashed;}
-  .table.players-3 .buzz.p4{display:none;}
+  .players-3 #field4,.players-2 #field3,.players-2 #field4{display:none;}
+  /* zu zweit gegenüber: jeder hat seinen Buzzer mittig vor sich */
+  .table.players-2.facing .buzz{left:calc(50% - 20.25vw);right:auto;border-left:3px solid var(--c);border-right:3px solid var(--c);border-radius:70px 70px 0 0;}
+  .table.players-2.facing .buzz.out{border-left-style:dashed;border-right-style:dashed;}
+  .table.players-2 .buzz.p2{--edge:var(--sb);top:auto;bottom:0;transform:none;}
+  /* zu zweit nebeneinander: eine Ansicht, beide Buzzer unten in den Ecken */
+  .side{--disc:min(50vw,24dvh);}
+  .table.side .buzz.p1{--edge:var(--sb);top:auto;bottom:0;transform:none;border-left:none;border-right:3px solid var(--c);border-radius:0 90px 0 0;}
+  .table.side .buzz.p2{border-right:none;border-left:3px solid var(--c);border-radius:90px 0 0 0;}
+  .table.side .buzz.out{border-style:dashed;}
+  .side .center{padding-bottom:calc(var(--sb) + var(--buzz-h) + 52px);}
+  .table.side .stage{justify-content:center;padding:10px 0;min-height:0;}
   .table .buzz .p-score,.count{font-size:clamp(38px,6.4dvh,56px);line-height:1;font-weight:800;letter-spacing:-1px;color:inherit;text-shadow:none;}
   .table .buzz .p-hint{position:static;opacity:1;color:inherit;font-size:14px;font-weight:800;margin-top:4px;white-space:nowrap;}
   .buzz.dim{opacity:.6;}
-  .buzz.flash{animation:pillarFlash .45s var(--ease);}
+  .buzz.flash{animation:buzzFlash .45s var(--ease);}
   .buzz:active:not(.locked){filter:brightness(1.4);}
   .buzz .count,.buzz .vote{display:none;}
   /* gedrückt: der Buzzer leuchtet, bis abgestimmt ist */
@@ -329,6 +264,7 @@
   /* falsch gelegen: grau bis zur nächsten Frage */
   .table .buzz.out{--c:#6b6b78;opacity:1;background:#1c1c22;border-style:dashed;cursor:default;}
   .table .buzz.voting{opacity:1;background:var(--bg);border-color:transparent;}
+  .table .buzz.buzz.voting.voting{border-color:transparent;}
   .buzz.voting .p-score{display:none;}
   .buzz.voting .vote{display:flex;gap:8px;}
   .vote button{width:min(17vw,9dvh);height:min(17vw,9dvh);border-radius:50%;border:2px solid;font-size:30px;font-weight:800;line-height:1;cursor:pointer;}
@@ -344,7 +280,6 @@
   .table .btn-next.subtle{padding:10px 6px;font-size:14px;box-shadow:none;background:var(--surface);border:1px solid var(--stroke);color:var(--muted-2);}
   /* Krone: groß beim Sieg, danach klein beim Sieger der letzten Runde */
   .champion::before{content:"👑";font-size:22px;line-height:1;}
-  .facing .pillar.champion::before{position:absolute;top:12px;right:20px;}
   .table .buzz.champion::before{position:absolute;top:-15px;left:0;right:0;text-align:center;font-size:26px;}
   .table .buzz.voting::before{display:none;}
   .table.finished .buzz.champion::before{top:-46px;font-size:64px;animation:letterPop .6s var(--spring);}
@@ -366,15 +301,7 @@
     .set-row{padding:11px 0;}
     .btn-primary{padding:16px;}
   }
-  @media (max-height:720px){ .table{--disc:min(30vw,13.5dvh);} }
-  @media (max-height:600px){
-    .stage{gap:16px;}
-    .letter-wrap{width:130px;height:130px;}
-    .letter{font-size:82px;}
-    .category{font-size:20px;min-height:2.1em;}
-    .p-score{font-size:56px;}
-    .trophy{font-size:64px;}
-  }
+  @media (max-height:720px){ .facing{--disc:min(30vw,13.5dvh);} }
 </style>
 </head>
 <body>
@@ -387,7 +314,7 @@
   <div class="brand">
     <div class="logo"><span class="a">SYN</span><span class="b">APSE</span><span class="z">⚡</span></div>
     <div class="kicker" data-t="kicker">Reflex-Wortspiel · 2–4 Spieler</div>
-    <p class="tagline" data-t="tagline">Kategorie + Buchstabe. Wer zuerst ein passendes Wort ruft, tippt auf sein Feld und bekommt den Punkt.</p>
+    <p class="tagline" data-t="tagline">Kategorie + Buchstabe. Wer zuerst ein passendes Wort hat, drückt und sagt es laut. Die anderen stimmen ab.</p>
   </div>
 
   <div class="panel">
@@ -448,17 +375,9 @@
 </section>
 
 <!-- ==================== GAME ==================== -->
-<section id="game" class="screen hidden">
-  <!-- 3–4 Spieler: ein Buzzer je Ecke, siehe buzzerMarkup() -->
+<section id="game" class="screen table hidden">
+  <!-- ein Buzzer je Spieler, siehe buzzerMarkup() -->
   <div id="fields"></div>
-
-  <div class="pillar p1" id="pillar1">
-    <button class="p-minus" data-player="1" aria-label="Punkt zurücknehmen" data-t-label="deduct">−</button>
-    <div class="p-name" id="name1">Links</div>
-    <div class="p-score" id="score1">0</div>
-    <div class="p-goal"><span data-t="target">Ziel</span> <span class="goalNum">20</span></div>
-    <div class="p-hint">tippen = +1</div>
-  </div>
 
   <div class="center">
     <div class="topbar">
@@ -481,7 +400,6 @@
         <div class="dots hidden" id="dotsMirror"><span></span><span></span><span></span></div>
       </div>
       <div class="solve-slot">
-        <button class="solve-btn hidden" id="solveBtnMirror" data-t="solution">💡 Lösung</button>
         <div class="solve-answer hidden" id="solveAnswerMirror"></div>
         <div class="note" id="noteMirror"></div>
       </div>
@@ -500,7 +418,6 @@
         <div class="dots hidden" id="dots"><span></span><span></span><span></span></div>
       </div>
       <div class="solve-slot">
-        <button class="solve-btn hidden" id="solveBtn" data-t="solution">💡 Lösung</button>
         <div class="solve-answer hidden" id="solveAnswer"></div>
         <div class="note" id="note"></div>
       </div>
@@ -508,30 +425,9 @@
 
     <div class="controls">
       <button class="btn-next" id="nextBtn">▶ Erste Frage</button>
-      <button class="mini-toggle" id="timerMini">⏱ Auto-Timer: Aus</button>
     </div>
   </div>
 
-  <div class="pillar p2" id="pillar2">
-    <button class="p-minus" data-player="2" aria-label="Punkt zurücknehmen" data-t-label="deduct">−</button>
-    <div class="p-name" id="name2">Rechts</div>
-    <div class="p-score" id="score2">0</div>
-    <div class="p-goal"><span data-t="target">Ziel</span> <span class="goalNum">20</span></div>
-    <div class="p-hint">tippen = +1</div>
-  </div>
-</section>
-
-<!-- ==================== WIN ==================== -->
-<section id="win" class="screen hidden">
-  <div class="trophy">🏆</div>
-  <div>
-    <div class="win-title" id="winTitle">Links gewinnt!</div>
-    <div class="win-score" id="winScore"><span class="s1">20</span><span class="sep">:</span><span class="s2">12</span></div>
-  </div>
-  <div class="win-buttons">
-    <button class="btn-primary" id="rematchBtn" data-t="rematch">Revanche</button>
-    <button class="btn-ghost" id="winHomeBtn" data-t="home">Zurück zum Start</button>
-  </div>
 </section>
 
 <!-- ==================== OVERLAY ==================== -->
@@ -3394,25 +3290,23 @@ const FOREIGN = {
 
 /* ---------- Texte der Oberfläche ({p} = Spieler, {l} = Buchstabe) ---------- */
 const TEXTS = {
-  de: {kicker:"Reflex-Wortspiel · 2–4 Spieler", tagline:"Kategorie + Buchstabe. Wer zuerst ein passendes Wort ruft, tippt auf sein Feld und bekommt den Punkt.", players:"Spieler", playersHint:"Handy in die Mitte, die Runde stimmt ab", seating:"Sitzposition", seatingSub:"Gegenüber: Handy flach hinlegen", side:"Nebeneinander", facing:"Gegenüber", goal:"Punkte zum Sieg", goalSub:"Wer zuerst so viele hat, gewinnt", autoTimer:"Auto-Timer", autoTimerSub:"Nächste Frage von allein", seconds:"Zeit pro Runde", secondsSub:"Sekunden bis zum Wechsel", start:"Los geht’s", name:"Nenne …", round:"Runde", target:"Ziel", solution:"💡 Lösung", ready:"Bereit?", tap:"tippen = +1", point:"✓ Punkt", out:"raus", first:"Erste Frage", nextQuestion:"Nächste Frage", next:"Weiter", solve:"Lösen", newRound:"Neue Runde", sayWord:"Sag dein Wort!", waiting:"wartet", voted:"abgestimmt", turn:"{p} ist dran", isValid:"Gilt das Wort mit {l}?", isOut:"✗ {p} ist raus", wins:"{p} gewinnt!", rematch:"Revanche", home:"Zurück zum Start", settings:"Einstellungen", sound:"Ton", deduct:"Punkt abziehen", resume:"Weiter spielen", timerOn:"⏱ Auto-Timer: An", timerOff:"⏱ Auto-Timer: Aus", fewer:"Weniger Punkte", more:"Mehr Punkte", quit:"Spiel beenden", accept:"Wort gilt", reject:"Wort gilt nicht", colors:["Blau", "Pink", "Grün", "Lila"], sides:["Links", "Rechts"]},
-  en: {kicker:"Word reflex game · 2–4 players", tagline:"Category + letter. The first to call out a word that fits taps their side and scores the point.", players:"Players", playersHint:"Phone in the middle, the others vote", seating:"Seating", seatingSub:"Face to face: lay the phone flat", side:"Side by side", facing:"Face to face", goal:"Points to win", goalSub:"First to get there wins", autoTimer:"Auto timer", autoTimerSub:"Next question by itself", seconds:"Time per round", secondsSub:"Seconds until the next one", start:"Let’s go", name:"Name …", round:"Round", target:"Goal", solution:"💡 Answer", ready:"Ready?", tap:"tap = +1", point:"✓ Point", out:"out", first:"Start", nextQuestion:"Next", next:"Continue", solve:"Answer", newRound:"New round", sayWord:"Say your word!", waiting:"waiting", voted:"voted", turn:"{p}, your turn", isValid:"Does the {l} word count?", isOut:"✗ {p} is out", wins:"{p} wins!", rematch:"Rematch", home:"Back to start", settings:"Settings", sound:"Sound", deduct:"Take a point away", resume:"Keep playing", timerOn:"⏱ Auto timer: on", timerOff:"⏱ Auto timer: off", fewer:"Fewer points", more:"More points", quit:"Quit game", accept:"Word counts", reject:"Word does not count", colors:["Blue", "Pink", "Green", "Purple"], sides:["Left", "Right"]},
-  es: {kicker:"Juego de palabras · 2–4", tagline:"Categoría + letra. Quien diga primero una palabra que encaje toca su lado y se lleva el punto.", players:"Jugadores", playersHint:"Móvil en el centro, los demás votan", seating:"Posición", seatingSub:"Cara a cara: deja el móvil plano", side:"Lado a lado", facing:"Cara a cara", goal:"Puntos para ganar", goalSub:"Gana quien llegue primero", autoTimer:"Temporizador", autoTimerSub:"La siguiente llega sola", seconds:"Tiempo por ronda", secondsSub:"Segundos hasta el cambio", start:"¡Vamos!", name:"Di …", round:"Ronda", target:"Meta", solution:"💡 Solución", ready:"¿Listos?", tap:"toca = +1", point:"✓ Punto", out:"fuera", first:"Empezar", nextQuestion:"Siguiente", next:"Continuar", solve:"Solución", newRound:"Nueva ronda", sayWord:"¡Di tu palabra!", waiting:"espera", voted:"ha votado", turn:"Turno de {p}", isValid:"¿Vale la palabra con {l}?", isOut:"✗ {p} queda fuera", wins:"¡Gana {p}!", rematch:"Revancha", home:"Volver al inicio", settings:"Ajustes", sound:"Sonido", deduct:"Quitar un punto", resume:"Seguir jugando", timerOn:"⏱ Temporizador: sí", timerOff:"⏱ Temporizador: no", fewer:"Menos puntos", more:"Más puntos", quit:"Salir del juego", accept:"La palabra vale", reject:"La palabra no vale", colors:["Azul", "Rosa", "Verde", "Lila"], sides:["Izquierda", "Derecha"]},
-  fr: {kicker:"Jeu de mots rapide · 2–4", tagline:"Catégorie + lettre. Le premier qui lance un mot valable touche son côté et marque le point.", players:"Joueurs", playersHint:"Téléphone au centre, les autres votent", seating:"Position", seatingSub:"Face à face : pose le téléphone à plat", side:"Côte à côte", facing:"Face à face", goal:"Points pour gagner", goalSub:"Le premier qui y arrive gagne", autoTimer:"Minuteur", autoTimerSub:"Question suivante toute seule", seconds:"Temps par manche", secondsSub:"Secondes avant de changer", start:"C’est parti", name:"Cite …", round:"Manche", target:"But", solution:"💡 Réponse", ready:"Prêts ?", tap:"touche = +1", point:"✓ Point", out:"éliminé", first:"Commencer", nextQuestion:"Suivante", next:"Continuer", solve:"Réponse", newRound:"Rejouer", sayWord:"Dis ton mot !", waiting:"attend", voted:"a voté", turn:"Au tour de {p}", isValid:"Le mot en {l} est valable ?", isOut:"✗ {p} est éliminé", wins:"{p} gagne !", rematch:"Revanche", home:"Retour à l’accueil", settings:"Réglages", sound:"Son", deduct:"Retirer un point", resume:"Continuer à jouer", timerOn:"⏱ Minuteur : oui", timerOff:"⏱ Minuteur : non", fewer:"Moins de points", more:"Plus de points", quit:"Quitter la partie", accept:"Mot valable", reject:"Mot refusé", colors:["Bleu", "Rose", "Vert", "Violet"], sides:["Gauche", "Droite"]},
-  it: {kicker:"Gioco di parole · 2–4", tagline:"Categoria + lettera. Chi dice per primo una parola adatta tocca il suo lato e prende il punto.", players:"Giocatori", playersHint:"Telefono al centro, gli altri votano", seating:"Posizione", seatingSub:"Faccia a faccia: telefono sul tavolo", side:"Fianco a fianco", facing:"Faccia a faccia", goal:"Punti per vincere", goalSub:"Vince chi ci arriva per primo", autoTimer:"Timer automatico", autoTimerSub:"La prossima arriva da sola", seconds:"Tempo per turno", secondsSub:"Secondi prima del cambio", start:"Si parte!", name:"Di’ …", round:"Turno", target:"Meta", solution:"💡 Soluzione", ready:"Pronti?", tap:"tocca = +1", point:"✓ Punto", out:"fuori", first:"Inizia", nextQuestion:"Prossima", next:"Continua", solve:"Soluzione", newRound:"Rigioca", sayWord:"Di’ la parola!", waiting:"aspetta", voted:"ha votato", turn:"Tocca a {p}", isValid:"Vale la parola con {l}?", isOut:"✗ {p} è fuori", wins:"Vince {p}!", rematch:"Rivincita", home:"Torna all’inizio", settings:"Impostazioni", sound:"Suono", deduct:"Togli un punto", resume:"Continua a giocare", timerOn:"⏱ Timer: sì", timerOff:"⏱ Timer: no", fewer:"Meno punti", more:"Più punti", quit:"Esci dal gioco", accept:"La parola vale", reject:"La parola non vale", colors:["Blu", "Rosa", "Verde", "Viola"], sides:["Sinistra", "Destra"]},
-  tr: {kicker:"Kelime oyunu · 2–4 kişi", tagline:"Kategori + harf. Uygun kelimeyi ilk söyleyen kendi tarafına dokunur ve puanı alır.", players:"Oyuncular", playersHint:"Telefon ortada, diğerleri oylar", seating:"Oturma düzeni", seatingSub:"Karşılıklı: telefonu yatık koy", side:"Yan yana", facing:"Karşılıklı", goal:"Kazanma puanı", goalSub:"İlk ulaşan kazanır", autoTimer:"Otomatik süre", autoTimerSub:"Sonraki soru kendiliğinden gelir", seconds:"Tur süresi", secondsSub:"Sonraki soruya kadar saniye", start:"Haydi başla", name:"Söyle …", round:"Tur", target:"Hedef", solution:"💡 Cevap", ready:"Hazır mısınız?", tap:"dokun = +1", point:"✓ Puan", out:"elendi", first:"Başla", nextQuestion:"Sonraki", next:"Devam", solve:"Cevap", newRound:"Yeni tur", sayWord:"Kelimeni söyle!", waiting:"bekliyor", voted:"oy verdi", turn:"Sıra: {p}", isValid:"{l} ile kelime geçerli mi?", isOut:"✗ {p} elendi", wins:"{p} kazandı!", rematch:"Rövanş", home:"Başa dön", settings:"Ayarlar", sound:"Ses", deduct:"Puan sil", resume:"Oyuna devam", timerOn:"⏱ Otomatik süre: açık", timerOff:"⏱ Otomatik süre: kapalı", fewer:"Daha az puan", more:"Daha çok puan", quit:"Oyundan çık", accept:"Kelime geçerli", reject:"Kelime geçersiz", colors:["Mavi", "Pembe", "Yeşil", "Mor"], sides:["Sol", "Sağ"]},
+  de: {kicker:"Reflex-Wortspiel · 2–4 Spieler", tagline:"Kategorie + Buchstabe. Wer zuerst ein passendes Wort hat, drückt und sagt es laut. Die anderen stimmen ab.", players:"Spieler", playersHint:"Handy in die Mitte, die Runde stimmt ab", seating:"Sitzposition", seatingSub:"Gegenüber: Handy flach hinlegen", side:"Nebeneinander", facing:"Gegenüber", goal:"Punkte zum Sieg", goalSub:"Wer zuerst so viele hat, gewinnt", autoTimer:"Auto-Timer", autoTimerSub:"Nächste Frage von allein", seconds:"Zeit pro Runde", secondsSub:"Sekunden bis zum Wechsel", start:"Los geht’s", name:"Nenne …", round:"Runde", ready:"Bereit?", point:"✓ Punkt", out:"raus", first:"Erste Frage", next:"Weiter", solve:"Lösen", newRound:"Neue Runde", sayWord:"Sag dein Wort!", waiting:"wartet", voted:"abgestimmt", turn:"{p} ist dran", isValid:"Gilt das Wort mit {l}?", isOut:"✗ {p} ist raus", wins:"{p} gewinnt!", settings:"Einstellungen", sound:"Ton", deduct:"Punkt abziehen", resume:"Weiter spielen", fewer:"Weniger Punkte", more:"Mehr Punkte", quit:"Spiel beenden", accept:"Wort gilt", reject:"Wort gilt nicht", colors:["Blau", "Pink", "Grün", "Lila"]},
+  en: {kicker:"Word reflex game · 2–4 players", tagline:"Category + letter. Got a word that fits? Hit your buzzer first and say it out loud. The others vote.", players:"Players", playersHint:"Phone in the middle, the others vote", seating:"Seating", seatingSub:"Face to face: lay the phone flat", side:"Side by side", facing:"Face to face", goal:"Points to win", goalSub:"First to get there wins", autoTimer:"Auto timer", autoTimerSub:"Next question by itself", seconds:"Time per round", secondsSub:"Seconds until the next one", start:"Let’s go", name:"Name …", round:"Round", ready:"Ready?", point:"✓ Point", out:"out", first:"Start", next:"Continue", solve:"Answer", newRound:"New round", sayWord:"Say your word!", waiting:"waiting", voted:"voted", turn:"{p}, your turn", isValid:"Does the {l} word count?", isOut:"✗ {p} is out", wins:"{p} wins!", settings:"Settings", sound:"Sound", deduct:"Take a point away", resume:"Keep playing", fewer:"Fewer points", more:"More points", quit:"Quit game", accept:"Word counts", reject:"Word does not count", colors:["Blue", "Pink", "Green", "Purple"]},
+  es: {kicker:"Juego de palabras · 2–4", tagline:"Categoría + letra. ¿Tienes una palabra? Pulsa primero y dila en voz alta. Los demás votan.", players:"Jugadores", playersHint:"Móvil en el centro, los demás votan", seating:"Posición", seatingSub:"Cara a cara: deja el móvil plano", side:"Lado a lado", facing:"Cara a cara", goal:"Puntos para ganar", goalSub:"Gana quien llegue primero", autoTimer:"Temporizador", autoTimerSub:"La siguiente llega sola", seconds:"Tiempo por ronda", secondsSub:"Segundos hasta el cambio", start:"¡Vamos!", name:"Di …", round:"Ronda", ready:"¿Listos?", point:"✓ Punto", out:"fuera", first:"Empezar", next:"Continuar", solve:"Solución", newRound:"Nueva ronda", sayWord:"¡Di tu palabra!", waiting:"espera", voted:"ha votado", turn:"Turno de {p}", isValid:"¿Vale la palabra con {l}?", isOut:"✗ {p} queda fuera", wins:"¡Gana {p}!", settings:"Ajustes", sound:"Sonido", deduct:"Quitar un punto", resume:"Seguir jugando", fewer:"Menos puntos", more:"Más puntos", quit:"Salir del juego", accept:"La palabra vale", reject:"La palabra no vale", colors:["Azul", "Rosa", "Verde", "Lila"]},
+  fr: {kicker:"Jeu de mots rapide · 2–4", tagline:"Catégorie + lettre. Tu as un mot ? Appuie en premier et dis-le à voix haute. Les autres votent.", players:"Joueurs", playersHint:"Téléphone au centre, les autres votent", seating:"Position", seatingSub:"Face à face : pose le téléphone à plat", side:"Côte à côte", facing:"Face à face", goal:"Points pour gagner", goalSub:"Le premier qui y arrive gagne", autoTimer:"Minuteur", autoTimerSub:"Question suivante toute seule", seconds:"Temps par manche", secondsSub:"Secondes avant de changer", start:"C’est parti", name:"Cite …", round:"Manche", ready:"Prêts ?", point:"✓ Point", out:"éliminé", first:"Commencer", next:"Continuer", solve:"Réponse", newRound:"Rejouer", sayWord:"Dis ton mot !", waiting:"attend", voted:"a voté", turn:"Au tour de {p}", isValid:"Le mot en {l} est valable ?", isOut:"✗ {p} est éliminé", wins:"{p} gagne !", settings:"Réglages", sound:"Son", deduct:"Retirer un point", resume:"Continuer à jouer", fewer:"Moins de points", more:"Plus de points", quit:"Quitter la partie", accept:"Mot valable", reject:"Mot refusé", colors:["Bleu", "Rose", "Vert", "Violet"]},
+  it: {kicker:"Gioco di parole · 2–4", tagline:"Categoria + lettera. Hai una parola? Premi per primo e dilla ad alta voce. Gli altri votano.", players:"Giocatori", playersHint:"Telefono al centro, gli altri votano", seating:"Posizione", seatingSub:"Faccia a faccia: telefono sul tavolo", side:"Fianco a fianco", facing:"Faccia a faccia", goal:"Punti per vincere", goalSub:"Vince chi ci arriva per primo", autoTimer:"Timer automatico", autoTimerSub:"La prossima arriva da sola", seconds:"Tempo per turno", secondsSub:"Secondi prima del cambio", start:"Si parte!", name:"Di’ …", round:"Turno", ready:"Pronti?", point:"✓ Punto", out:"fuori", first:"Inizia", next:"Continua", solve:"Soluzione", newRound:"Rigioca", sayWord:"Di’ la parola!", waiting:"aspetta", voted:"ha votato", turn:"Tocca a {p}", isValid:"Vale la parola con {l}?", isOut:"✗ {p} è fuori", wins:"Vince {p}!", settings:"Impostazioni", sound:"Suono", deduct:"Togli un punto", resume:"Continua a giocare", fewer:"Meno punti", more:"Più punti", quit:"Esci dal gioco", accept:"La parola vale", reject:"La parola non vale", colors:["Blu", "Rosa", "Verde", "Viola"]},
+  tr: {kicker:"Kelime oyunu · 2–4 kişi", tagline:"Kategori + harf. Uygun kelimeyi bulan ilk basar ve yüksek sesle söyler. Diğerleri oylar.", players:"Oyuncular", playersHint:"Telefon ortada, diğerleri oylar", seating:"Oturma düzeni", seatingSub:"Karşılıklı: telefonu yatık koy", side:"Yan yana", facing:"Karşılıklı", goal:"Kazanma puanı", goalSub:"İlk ulaşan kazanır", autoTimer:"Otomatik süre", autoTimerSub:"Sonraki soru kendiliğinden gelir", seconds:"Tur süresi", secondsSub:"Sonraki soruya kadar saniye", start:"Haydi başla", name:"Söyle …", round:"Tur", ready:"Hazır mısınız?", point:"✓ Puan", out:"elendi", first:"Başla", next:"Devam", solve:"Cevap", newRound:"Yeni tur", sayWord:"Kelimeni söyle!", waiting:"bekliyor", voted:"oy verdi", turn:"Sıra: {p}", isValid:"{l} ile kelime geçerli mi?", isOut:"✗ {p} elendi", wins:"{p} kazandı!", settings:"Ayarlar", sound:"Ses", deduct:"Puan sil", resume:"Oyuna devam", fewer:"Daha az puan", more:"Daha çok puan", quit:"Oyundan çık", accept:"Kelime geçerli", reject:"Kelime geçersiz", colors:["Mavi", "Pembe", "Yeşil", "Mor"]},
 };
 
 
 /* Buchstaben-Pool: häufige, gut spielbare (ohne J, Q, X, Y) */
 const LETTERS = "ABCDEFGHIKLMNOPRSTUVWZ".split("");
-const LETTER_DELAY_MS = 2000;
-const LETTER_DELAY_TABLE_MS = 3000; // 3–4 Spieler: mehr Zeit, damit alle die Kategorie gelesen haben
-const AUTO_NEXT_MS = 2000;
-const OFFER_SOLUTION_MS = 5000; // ab 3 Spielern: drückt so lange niemand, erscheint der Knopf „Lösen“
+const LETTER_DELAY_MS = 3000; // Zeit, damit alle die Kategorie gelesen haben
+const AUTO_NEXT_MS = 2000; // Pause nach einem Punkt, wenn der Auto-Timer weiterschaltet
+const OFFER_SOLUTION_MS = 5000; // drückt so lange niemand, erscheint der Knopf „Lösen“
 const SOLUTION_MS = 3000; // so lange steht die Lösung da, wenn der Auto-Timer weiterschaltet
-const WIN_SCREEN_DELAY_MS = 380;
 const CROWN_MS = 1500; // Siegerkrone feiern, bevor „Neue Runde“ drückbar wird
-/* 3–4 Spieler: Zeit zum Aussprechen, danach Zeit zum Abstimmen */
+/* Zeit zum Aussprechen, danach Zeit zum Abstimmen */
 const SPEAK_SECONDS = 3;
 const VOTE_MS = 5000;
 const REJECTED_MS = 1000; // Pause nach ✗, sonst löst eine späte Stimme versehentlich „Ich hab's!“ aus
@@ -3464,7 +3358,7 @@ function loadSettings(){
 const seenKey = () => state.lang==="de" ? SEEN_KEY : SEEN_KEY+"."+state.lang;
 function loadSeen(){ const saved=readStored(seenKey()); return new Set(Array.isArray(saved) ? saved : []); }
 
-const state = { ...loadSettings(), score1:0, score2:0, score3:0, score4:0, round:0, phase:"idle", lastCat:null, awardedTo:null, curCat:null, curLetter:null, solved:false, buzzer:null, votes:{}, out:[], champion:null };
+const state = { ...loadSettings(), score1:0, score2:0, score3:0, score4:0, round:0, phase:"idle", lastCat:null, awardedTo:null, curCat:null, curLetter:null, buzzer:null, votes:{}, out:[], champion:null };
 let seenCategories = loadSeen();
 /** Fragen und Buchstabenvorrat der gewählten Sprache. */
 function currentCatalog(){
@@ -3478,8 +3372,8 @@ let offerTimeout=null, letterTimeout=null, autoTimeout=null, autoNextTimeout=nul
 const $ = id => document.getElementById(id);
 const ALL_PLAYERS = [1,2,3,4];
 const activePlayers = () => ALL_PLAYERS.slice(0, state.players);
-/* Ab drei Spielern: Ansicht wie „facing“, dazu ein Buzzer je Ecke (Blau und Pink sitzen oben, Grün und Lila unten). */
-const layout = () => state.players>2 ? "table" : state.seating;
+/* Ab drei Spielern sitzt man sich immer gegenüber (Blau und Pink oben, Grün und Lila unten). */
+const isFacing = () => state.players>2 || state.seating==="facing";
 function buzzerMarkup(p){
   return `<div class="buzz p${p}" id="field${p}">
     <div class="p-score" id="fieldScore${p}">0</div><div class="count" id="count${p}"></div>
@@ -3491,16 +3385,14 @@ $("fields").innerHTML = ALL_PLAYERS.map(buzzerMarkup).join("");
 $("fixList").innerHTML = ALL_PLAYERS.map(p=>`<button id="fix${p}" style="--c:var(--p${p})"></button>`).join("");
 /* Jede Anzeige gibt es zweimal: normal und für die Gegenseite gedreht. */
 const views = id => ["","Mirror"].map(suffix=>$(id+suffix));
-const solveButtons = views("solveBtn");
-const tapAreas = p => p<=2 ? [$("pillar"+p),$("field"+p)] : [$("field"+p)];
 const setHidden = (id, hidden) => views(id).forEach(el=>el.classList.toggle("hidden", hidden));
 const rnd = a => a[Math.floor(Math.random()*a.length)];
 const vibrate = p => { if(navigator.vibrate) navigator.vibrate(p); };
 function restartAnimation(el, name){ el.classList.remove(name); void el.offsetWidth; el.classList.add(name); }
 function clearTimers(){ [offerTimeout,letterTimeout,autoTimeout,autoNextTimeout,winTimeout,buzzTimeout].forEach(t=>clearTimeout(t)); offerTimeout=buzzTimeout=letterTimeout=autoTimeout=autoNextTimeout=winTimeout=null; }
-function show(s){ ["start","game","win"].forEach(x=>$(x).classList.toggle("hidden", x!==s)); }
+function show(s){ ["start","game"].forEach(x=>$(x).classList.toggle("hidden", x!==s)); }
 const isOpen = () => state.phase==="showing-letter" && state.awardedTo===null;
-const playerName = p => TEXTS[state.lang][layout()==="side" ? "sides" : "colors"][p-1];
+const playerName = p => TEXTS[state.lang].colors[p-1];
 
 /* ---------- Einstellungen: Start-Screen und Menü zeigen denselben state ---------- */
 const SEGMENTS = [
@@ -3515,7 +3407,7 @@ function renderTexts(){
   document.documentElement.lang=state.lang;
   document.querySelectorAll("[data-t]").forEach(el=>{ el.textContent=t(el.dataset.t); });
   document.querySelectorAll("[data-t-label]").forEach(el=>el.setAttribute("aria-label", t(el.dataset.tLabel)));
-  ALL_PLAYERS.forEach(p=>{ $("fix"+p).textContent=TEXTS[state.lang].colors[p-1]; });
+  ALL_PLAYERS.forEach(p=>{ $("fix"+p).textContent=playerName(p); });
 }
 function renderSettings(){
   renderTexts();
@@ -3526,16 +3418,12 @@ function renderSettings(){
   ["goalDown","goalDownLive"].forEach(id=>{ $(id).disabled = state.goal<=GOAL_MIN; });
   ["goalUp","goalUpLive"].forEach(id=>{ $(id).disabled = state.goal>=GOAL_MAX; });
   $("soundToggleLive").checked=state.sound;
-  $("timerMini").textContent = t(state.timerOn ? "timerOn" : "timerOff");
-  $("timerMini").classList.toggle("on", state.timerOn);
-  $("game").classList.toggle("facing", layout()!=="side");
-  $("game").classList.toggle("table", layout()==="table");
-  $("game").classList.toggle("players-3", state.players===3);
+  $("game").classList.toggle("facing", isFacing());
+  $("game").classList.toggle("side", !isFacing());
+  [2,3].forEach(n=>$("game").classList.toggle("players-"+n, state.players===n));
   ["seatRow","seatRowLive"].forEach(id=>$(id).classList.toggle("hidden", state.players>2));
   $("playersHint").textContent = state.players>2 ? t("playersHint") : "";
-  $("fixRow").classList.toggle("hidden", state.players===2);
-  $("fix4").classList.toggle("hidden", state.players<4);
-  [1,2].forEach(p=>{ $("name"+p).textContent=playerName(p); });
+  [3,4].forEach(p=>$("fix"+p).classList.toggle("hidden", p>state.players));
   document.querySelectorAll(".goalNum").forEach(el=>{ el.textContent=state.goal; });
 }
 function changeSetting(key, value){
@@ -3595,7 +3483,7 @@ function playTone(ctx, {at, length, from, to=from, type, volume, hold=0, wobble=
 function startGame(){
   clearTimers();
   unlockAudio();
-  Object.assign(state,{score1:0,score2:0,score3:0,score4:0,round:0,phase:"idle",awardedTo:null,curCat:null,curLetter:null,solved:false,buzzer:null,votes:{},out:[]});
+  Object.assign(state,{score1:0,score2:0,score3:0,score4:0,round:0,phase:"idle",awardedTo:null,curCat:null,curLetter:null,buzzer:null,votes:{},out:[]});
   syncScores();
   renderSettings();
   views("category").forEach(el=>{ el.textContent=t("ready"); });
@@ -3615,35 +3503,32 @@ function setNextButton(label, subtle=false){
   btn.classList.toggle("subtle", subtle);
   btn.innerHTML = `<span>${text}</span><span class="next-mirror" aria-hidden="true">${text}</span>`;
 }
-/** Offene Frage: Ab 3 Spielern kommt „Lösen“ erst nach OFFER_SOLUTION_MS; soziale Fragen haben keine Lösung, dort steht gleich „Weiter“. */
+/** Offene Frage: „Lösen“ kommt erst nach OFFER_SOLUTION_MS; soziale Fragen haben keine Lösung, dort steht gleich „Weiter“. */
 function showNextButton(){
-  if(layout()!=="table") setNextButton(t("nextQuestion"));
-  else setNextButton(state.curCat.s ? null : t("next"), true);
+  setNextButton(state.curCat.s ? null : t("next"), true);
 }
-/** Frage ist entschieden. Ab 3 Spielern wartet das Spiel auf „Weiter“, außer der Auto-Timer ist an. */
+/** Frage ist entschieden. Das Spiel wartet auf „Weiter“, außer der Auto-Timer ist an. */
 function finishQuestion(){
-  if(layout()==="table") setNextButton(t("next"));
-  if(layout()!=="table" || state.timerOn) autoNextTimeout=setTimeout(newRound, state.phase==="solution" ? SOLUTION_MS : AUTO_NEXT_MS);
+  setNextButton(t("next"));
+  if(state.timerOn) autoNextTimeout=setTimeout(newRound, state.phase==="solution" ? SOLUTION_MS : AUTO_NEXT_MS);
 }
 
-/* Säulen- und Feld-Zustand: idle | waiting (niemand kann drücken) | open (Buchstabe da, Punkt frei) | scored | rejected */
-const stageHint = mode => mode==="waiting" ? "…" : mode==="scored" ? "" : t("tap");
+/* Zustand der Buzzer: idle | waiting (niemand kann drücken) | open (Buchstabe da, Punkt frei) | scored | rejected */
 function setStage(mode, winner){
   $("game").classList.toggle("finished", state.phase==="done");
-  ALL_PLAYERS.forEach(p=>tapAreas(p).forEach(area=>{
-    const won = mode==="scored" && p===winner;
+  ALL_PLAYERS.forEach(p=>{
+    const field=$("field"+p), won = mode==="scored" && p===winner;
     const canTap = mode==="open" && !state.out.includes(p);
-    area.classList.toggle("locked", !canTap);
-    area.classList.toggle("dim", !canTap && !won);
-    area.classList.toggle("scored", won);
-    area.classList.toggle("champion", p===state.champion);
-    area.classList.toggle("out", state.out.includes(p));
-    area.querySelector(".p-hint").textContent = won ? t("point") : state.out.includes(p) ? t("out") : layout()==="table" ? playerName(p) : stageHint(mode);
-  }));
+    field.classList.toggle("locked", !canTap);
+    field.classList.toggle("dim", !canTap && !won);
+    field.classList.toggle("scored", won);
+    field.classList.toggle("champion", p===state.champion);
+    field.classList.toggle("out", state.out.includes(p));
+    $("fieldHint"+p).textContent = won ? t("point") : state.out.includes(p) ? t("out") : playerName(p);
+  });
   renderBuzz();
 }
 function syncScores(){
-  [1,2].forEach(p=>{ $("score"+p).textContent=state["score"+p]; });
   ALL_PLAYERS.forEach(p=>{ $("fieldScore"+p).textContent=state["score"+p]; });
 }
 
@@ -3653,7 +3538,7 @@ function newRound(){
   const {categories, letters}=currentCatalog();
   const cat=drawCategory(categories, seenCategories, state.lastCat);
   store(seenKey(), [...seenCategories]);
-  Object.assign(state,{ round:state.round+1, phase:"showing-cat", awardedTo:null, lastCat:cat, curCat:cat, curLetter:rnd(lettersFor(cat, letters)), solved:false, buzzer:null, votes:{}, out:[] });
+  Object.assign(state,{ round:state.round+1, phase:"showing-cat", awardedTo:null, lastCat:cat, curCat:cat, curLetter:rnd(lettersFor(cat, letters)), buzzer:null, votes:{}, out:[] });
   $("roundNum").textContent=state.round;
   setStage("waiting");
   views("category").forEach(el=>{
@@ -3664,9 +3549,8 @@ function newRound(){
   setNextButton(null);
   renderSolve();
   vibrate(15);
-  letterTimeout=setTimeout(revealLetter, letterDelay());
+  letterTimeout=setTimeout(revealLetter, LETTER_DELAY_MS);
 }
-const letterDelay = () => layout()==="table" ? LETTER_DELAY_TABLE_MS : LETTER_DELAY_MS;
 function revealLetter(){
   setHidden("dots",true); setHidden("letter",false);
   views("letter").forEach(el=>{ el.textContent=state.curLetter; restartAnimation(el,"pop"); });
@@ -3680,7 +3564,7 @@ function revealLetter(){
 }
 /** Nach dem Schließen des Menüs: der laufende Abschnitt beginnt mit voller Zeit neu. */
 function resumeRound(){
-  if(state.phase==="showing-cat") letterTimeout=setTimeout(revealLetter, letterDelay());
+  if(state.phase==="showing-cat") letterTimeout=setTimeout(revealLetter, LETTER_DELAY_MS);
   else if(isOpen()) startAnswerTime();
   else if(state.phase==="solution") finishQuestion();
   else if(state.phase==="speaking") startSpeaking();
@@ -3689,18 +3573,16 @@ function resumeRound(){
   else if(state.phase==="showing-letter") finishQuestion();
 }
 
-/* ---------- Lösung (auf Knopfdruck) ---------- */
+/* ---------- Lösung ---------- */
 function renderSolve(){
-  const sol = (isOpen() || state.phase==="solution") && state.curCat && state.curCat.s ? state.curCat.s[state.curLetter] : null;
-  solveButtons.forEach(btn=>btn.classList.toggle("hidden", !sol || state.solved));
-  setHidden("solveAnswer", !sol || !state.solved);
+  const sol = state.phase==="solution" && state.curCat.s ? state.curCat.s[state.curLetter] : null;
+  setHidden("solveAnswer", !sol);
   if(sol) views("solveAnswer").forEach(el=>{ el.textContent="💡 "+sol; });
 }
-solveButtons.forEach(btn=>btn.addEventListener("click", ()=>{ state.solved=true; vibrate(12); renderSolve(); }));
-/** Ab 3 Spielern: auf „Lösen“ oder wenn alle raus sind. Der Knopf wird zu „Weiter“. */
+/** Auf „Lösen“ oder wenn alle raus sind. Der Knopf wird zu „Weiter“. */
 function showSolution(){
   stopCountdown();
-  Object.assign(state,{phase:"solution", solved:true});
+  state.phase="solution";
   setStage("waiting"); renderSolve();
   finishQuestion();
 }
@@ -3712,7 +3594,7 @@ function startAnswerTime(){
   if(canSolve) offerTimeout=setTimeout(()=>setNextButton(t("solve")), OFFER_SOLUTION_MS);
   if(state.timerOn) startCountdown(state.seconds, canSolve ? showSolution : newRound);
 }
-const canOfferSolution = () => layout()==="table" && isOpen() && Boolean(state.curCat.s);
+const canOfferSolution = () => isOpen() && Boolean(state.curCat.s);
 function startCountdown(seconds, onEnd){
   clearTimeout(autoTimeout);
   const circumference=2*Math.PI*47;
@@ -3729,7 +3611,7 @@ function startCountdown(seconds, onEnd){
 function stopCountdown(){ [autoTimeout,offerTimeout].forEach(t=>clearTimeout(t)); autoTimeout=offerTimeout=null; setHidden("timerRing",true); }
 $("nextBtn").addEventListener("click", ()=>{ if($("nextBtn").disabled) return; unlockAudio(); if(state.phase==="done") startGame(); else if(canOfferSolution()) showSolution(); else newRound(); });
 
-/* ---------- 3–4 Spieler: „Ich hab's!“ und Abstimmung ---------- */
+/* ---------- „Ich hab's!“ und Abstimmung ---------- */
 const voters = () => activePlayers().filter(p=>p!==state.buzzer);
 const isBuzzed = () => state.phase==="speaking" || state.phase==="voting";
 
@@ -3752,6 +3634,7 @@ function renderNote(){
     : state.phase==="rejected" ? t("isOut",{p:playerName(state.buzzer)}) : "";
   views("note").forEach(el=>{ el.textContent=text; el.style.color = state.phase==="speaking" ? `var(--p${state.buzzer})` : ""; });
 }
+/** Ein Spieler hat gedrückt: Das Spiel hält an, die Aussprache-Zeit läuft. */
 function buzz(p){
   if(!isOpen() || state.out.includes(p)) return;
   stopCountdown();
@@ -3808,19 +3691,13 @@ ALL_PLAYERS.forEach(p=>{
 });
 
 /* ---------- Punkte ---------- */
-function addPoint(p){
-  // Nur wenn der Buchstabe sichtbar ist UND diese Runde noch kein Punkt vergeben wurde.
-  if(!isOpen()) return;
-  awardPoint(p);
-}
 function awardPoint(p){
   stopCountdown();
   state.awardedTo=p;
   state["score"+p]++;
   syncScores();
-  if(p<=2) restartAnimation($("score"+p),"bump");
   restartAnimation($("fieldScore"+p),"bump");
-  tapAreas(p).forEach(area=>restartAnimation(area,"flash"));
+  restartAnimation($("field"+p),"flash");
   setStage("scored", p);
   playSound("point");
   renderSolve();
@@ -3839,13 +3716,9 @@ function removePoint(p){
   setStage("open"); renderSolve();
   if(!menuOpen()) startAnswerTime();
 }
-/* Zu zweit zählt das Antippen sofort, ab drei Spielern entscheidet danach die Runde. */
-const tapField = p => layout()==="table" ? buzz(p) : addPoint(p);
 /* pointerdown statt click: Es zählt, wer zuerst tippt, nicht wer zuerst loslässt. */
-ALL_PLAYERS.forEach(p=>tapAreas(p).forEach(area=>
-  area.addEventListener("pointerdown", e=>{ if(!e.target.classList.contains("p-minus")) tapField(p); })));
+ALL_PLAYERS.forEach(p=>$("field"+p).addEventListener("pointerdown", ()=>buzz(p)));
 ALL_PLAYERS.forEach(p=>$("fix"+p).addEventListener("click", ()=>removePoint(p)));
-document.querySelectorAll(".p-minus").forEach(b=>b.addEventListener("click", ()=>removePoint(+b.dataset.player)));
 
 /* ---------- Gewinn ---------- */
 function checkWin(){
@@ -3857,23 +3730,17 @@ function checkWin(){
   vibrate([80,60,80,60,140]);
   setStage("scored", winner);
   setNextButton(null);
-  if(layout()==="table"){ celebrateOnTable(winner); return true; }
-  $("winTitle").textContent = t("wins",{p:playerName(winner)})+" 🎉";
-  $("winTitle").style.color = `var(--p${winner})`;
-  $("winScore").innerHTML = scores.map((s,i)=>`<span style="color:var(--p${i+1})">${s}</span>`).join('<span class="sep">:</span>');
-  winTimeout=setTimeout(()=>show("win"), WIN_SCREEN_DELAY_MS);
+  celebrate(winner);
   return true;
 }
-/** Ab 3 Spielern bleibt das Spielfeld stehen: Der Sieg ist von beiden Seiten lesbar und die Krone sitzt auf dem Buzzer. */
-function celebrateOnTable(winner){
+/** Das Spielfeld bleibt stehen: Der Sieg ist von beiden Seiten lesbar und die Krone sitzt auf dem Buzzer. */
+function celebrate(winner){
   views("category").forEach(el=>{ el.textContent=t("wins",{p:playerName(winner)}); });
   setHidden("letter",false); setHidden("dots",true);
   views("letter").forEach(el=>{ el.textContent="🏆"; restartAnimation(el,"pop"); });
-  state.solved=false; renderSolve();
+  renderSolve();
   winTimeout=setTimeout(()=>setNextButton(t("newRound")), CROWN_MS);
 }
-$("rematchBtn").addEventListener("click", startGame);
-$("winHomeBtn").addEventListener("click", goHome);
 $("homeBtn").addEventListener("click", goHome);
 
 /* ---------- Menü im Spiel (hält alle Timer an) ---------- */
@@ -3887,12 +3754,6 @@ $("closeSettings").addEventListener("click", ()=>{
   $("overlay").classList.add("hidden");
   if(!checkWin()) resumeRound();
 });
-$("timerMini").addEventListener("click", ()=>{
-  changeSetting("timerOn", !state.timerOn);
-  stopCountdown();
-  if(isOpen()) startAnswerTime();
-});
-
 /* ---------- iPhone: Bildschirm wachhalten ---------- */
 async function keepAwake(){
   if(!("wakeLock" in navigator)) return;

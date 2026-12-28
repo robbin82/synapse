@@ -52,11 +52,13 @@ export function startApp({ stored = {}, language } = {}) {
   const localStorage = { getItem: k => storage[k] ?? null, setItem: (k, v) => { storage[k] = String(v); } };
   const clock = fakeClock();
   const optional = ['winnerOf', 'voteResult', 'lettersFor', 'drawCategory', 'FOREIGN', 'TEXTS', 'changeSetting', 'currentCatalog'];
-  const exports = ['state', 'startGame', 'newRound', 'addPoint', 'removePoint', 'CATEGORIES', 'LETTERS',
+  const exports = ['state', 'startGame', 'newRound', 'removePoint', 'CATEGORIES', 'LETTERS',
     ...optional.map(n => `${n}: typeof ${n} === "undefined" ? undefined : ${n}`)].join(',');
   const api = new Function('document', 'navigator', 'location', 'localStorage', 'setTimeout', 'clearTimeout',
     `${SCRIPT}\nreturn {${exports}};`)(document, { language }, { protocol: 'file:' }, localStorage, clock.setTimeout, clock.clearTimeout);
-  return { ...api, el, storage, advance: clock.advance };
+  const tap = p => el(`field${p}`).fire('pointerdown');
+  const vote = (p, accepts) => el(`${accepts ? 'voteYes' : 'voteNo'}${p}`).fire('click');
+  return { ...api, el, storage, advance: clock.advance, tap, vote };
 }
 
 /** Spiel bis zum sichtbaren Buchstaben der ersten Runde. */
@@ -65,6 +67,13 @@ export function startOpenRound(options = {}) {
   app.state.timerOn = Boolean(options.timerOn);
   app.startGame();
   app.newRound();
-  app.advance(2000);
+  app.advance(3000);
   return app;
+}
+
+/** Zu zweit: Spieler p drückt, spricht aus und der andere stimmt ab. */
+export function answer(app, p, accepted = true) {
+  app.tap(p);
+  app.advance(3000);
+  app.vote(3 - p, accepted);
 }

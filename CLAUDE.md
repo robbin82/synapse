@@ -48,21 +48,21 @@ Kein Linter. Layout zusätzlich im Browser prüfen (390×844 und 375×667, alle 
 
 Alles spielt sich in einer Datei ab; die drei Bereiche sind `<style>`, `<body>`-Markup und `<script>`.
 
-- **Screen-Modell**: Drei `<section class="screen">` (`#start`, `#game`, `#win`) plus `#overlay` (Menü). `show(name)` blendet genau einen Screen ein. Kein Routing.
+- **Screen-Modell**: Zwei `<section class="screen">` (`#start`, `#game`) plus `#overlay` (Menü). `show(name)` blendet genau einen Screen ein. Kein Routing.
 
-- **Drei Layouts** (`layout()`): `side` (2 Spieler nebeneinander), `facing` (2 gegenüber, obere Hälfte 180° gedreht), `table` (3–4 Spieler: Ansicht wie `facing`, dazu je ein Buzzer aus `buzzerMarkup()`; Blau/Pink oben, Grün/Lila unten, alle gleich groß). Frage und Buchstabe existieren zweimal: `views("letter")` liefert `#letter` und `#letterMirror`. **Nie nur ein Element beschreiben, immer über `views()`.** Schriftgrößen sind in allen Feldern bewusst identisch (gleiche Lesechance).
+- **Zwei Ansichten, ein Ablauf**: Jeder Spieler hat einen gleich großen Buzzer (`buzzerMarkup()`), die Regeln sind für 2, 3 und 4 Spieler dieselben. `isFacing()` (gegenüber, ab 3 Spielern immer): obere Hälfte 180° gedreht; zu zweit je ein Buzzer mittig, zu dritt und viert Blau/Pink oben, Grün/Lila unten. Sonst Klasse `side` (2 nebeneinander): eine Ansicht, Buzzer unten in den Ecken. Frage und Buchstabe existieren zweimal: `views("letter")` liefert `#letter` und `#letterMirror`. **Nie nur ein Element beschreiben, immer über `views()`.** Schriftgrößen sind in beiden Hälften bewusst identisch (gleiche Lesechance).
 
 - **Zentraler `state`**, kein reaktiver State: Änderungen über `sync*()`/`render*()`/`setStage()` ins DOM schreiben. Alle Timer stehen in `clearTimers()`.
 
 - **Einstellungen**: `SETTING_OPTIONS` ist die einzige Liste erlaubter Werte (erster = Vorgabe). Ändern nur über `changeSetting()` (speichert in `localStorage` und ruft `renderSettings()`, das Start-Screen und Menü abgleicht).
 
-- **Rundenzyklus**: `newRound()` → Kategorie (`drawCategory`, ohne Wiederholung, gemerkt unter `synapse.seen`) → nach 2 s bzw. 3 s (`table`) `revealLetter()`. Klassiker ziehen nur Buchstaben mit Lösung (`lettersFor`).
+- **Rundenzyklus**: `newRound()` → Kategorie (`drawCategory`, ohne Wiederholung, gemerkt unter `synapse.seen`) → nach 3 s `revealLetter()`. Klassiker ziehen nur Buchstaben mit Lösung (`lettersFor`).
 
-- **Punktelogik**: `phase` = `idle → showing-cat → showing-letter → done`. Ein Punkt pro Frage (`isOpen()`, `awardedTo`). Zu zweit punktet das Antippen sofort (`addPoint`). Im `table`-Layout: `buzz()` → `speaking` (3 s) → `voting` (`castVote`, `voteResult`; Gleichstand und fehlende Stimmen gelten als ✓) → Punkt oder `rejected` (−1, `out`, 1 s Pause gegen versehentliches Drücken) → `showing-letter`.
+- **Punktelogik**: `phase` = `idle → showing-cat → showing-letter → done`. Ein Punkt pro Frage (`isOpen()`, `awardedTo`). `buzz()` → `speaking` (3 s) → `voting` (`castVote`, `voteResult`; Gleichstand und fehlende Stimmen gelten als ✓, zu zweit entscheidet der andere allein) → Punkt oder `rejected` (−1, `out`, 1 s Pause gegen versehentliches Drücken) → `showing-letter`.
 
-- **Tempo im `table`-Layout**: `startAnswerTime()` bietet bei Klassikern nach `OFFER_SOLUTION_MS` den Knopf „Lösen“ an; Tippen zeigt die Lösung (Phase `solution`), der Knopf wird zu „Weiter“. `finishQuestion()` wartet auf „Weiter“, nur mit Auto-Timer geht es von allein weiter. Soziale Fragen haben keine Lösung und bleiben offen.
+- **Tempo**: `startAnswerTime()` bietet bei Klassikern nach `OFFER_SOLUTION_MS` den Knopf „Lösen“ an; Tippen zeigt die Lösung (Phase `solution`), der Knopf wird zu „Weiter“. `finishQuestion()` wartet auf „Weiter“, nur mit Auto-Timer geht es von allein weiter. Soziale Fragen haben keine Lösung und bleiben offen.
 
-- **Krone**: `state.champion` überlebt `startGame()` (Revanche/„Neue Runde“) und wird nur beim Start vom Startbildschirm gelöscht. Im `table`-Layout bleibt das Spielfeld beim Sieg stehen (`celebrateOnTable`), zu zweit kommt der Sieg-Screen.
+- **Krone**: `state.champion` überlebt `startGame()` („Neue Runde“) und wird nur beim Start vom Startbildschirm gelöscht. Das Spielfeld bleibt beim Sieg stehen (`celebrate`).
 
 - **Menü hält alles an**: Öffnen ruft `clearTimers()`, Schließen `resumeRound()`. **Neue Phasen mit Timer dort eintragen.**
 
