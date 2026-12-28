@@ -26,18 +26,13 @@ python3 -m http.server 8000
 # http://localhost:8000 im Browser
 ```
 
-## Live & Deployen (GitHub Pages)
+## Live & Deployen (Vercel)
 
-**Live:** https://synapse-wortspiel.vercel.app · https://robbin82.github.io/synapse/
-
-Gehostet über **GitHub Pages** (Quelle: `main` / Root). Deployen ist einfach:
+**Live:** https://synapse-wortspiel.vercel.app
 
 ```bash
-cd ~/Developer/synapse
-git add -A && git commit -m "…" && git push
+vercel deploy --prod
 ```
-
-Ein Push auf `main` löst automatisch einen Pages-Build aus (~30–60 s), danach ist die neue Version live. Kein Build-Schritt, kein Login, kein Token.
 
 Auf dem iPhone: Live-URL öffnen → Teilen → „Zum Home-Bildschirm" für die volle Vollbild-App-Erfahrung.
 

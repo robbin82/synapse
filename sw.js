@@ -1,5 +1,5 @@
 /* SYNAPSE Offline-Start: sofort aus dem Cache, die neue Fassung lädt im Hintergrund fürs nächste Öffnen.
-   Andere Projekte teilen sich die Origin (robbin82.github.io), daher nur eigene Caches anfassen. */
+   Nur eigene Caches anfassen (Präfix synapse-). */
 const CACHE_PREFIX = 'synapse-';
 const CACHE = `${CACHE_PREFIX}v1`;
 const APP_URL = './';

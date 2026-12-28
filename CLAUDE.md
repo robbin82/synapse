@@ -26,20 +26,19 @@ node tools/generate-catalog.mjs --gen 30    # zusätzlich je 30 neue Klassiker u
 node tools/generate-catalog.mjs --limit 3   # Probelauf → tools/catalog.preview.js, Katalog bleibt unberührt
 #   Geprüftes liegt in tools/.verified-cache.json (Re-Run macht dort weiter, --fresh ignoriert ihn).
 
-# Deploy: git push auf main → GitHub Pages baut & deployt automatisch
-git push
+# Deploy: von Hand nach Vercel (git push veröffentlicht nichts)
+vercel deploy --prod
 ```
 
 Kein Linter. Layout zusätzlich im Browser prüfen (390×844 und 375×667, alle Sitzvarianten). Alle Funktionen und `state` sind im globalen Scope erreichbar.
 
 ### Deployment
 
-- **Hosting: GitHub Pages.** Live-URL: **`https://robbin82.github.io/synapse/`**. Quelle: `main` / Root. Ein `git push` auf `main` löst automatisch einen Pages-Build aus (~30–60 s), danach ist die neue `index.html` live. Kein Login, kein Token, kein Build-Schritt.
-- Das Repo `robbin82/synapse` ist **öffentlich** (Pages ist für private Repos nur mit GitHub Pro; ein Wortspiel ohne Secrets darf öffentlich sein).
-- Verifizieren: Body der Live-URL auf einen bekannten `CATEGORIES`-Marker greppen (Cache-Buster-Query anhängen, GitHub-CDN cacht kurz). Nach einem Push ~30–60 s Build-Zeit einplanen, bevor die neue Version erscheint.
-- Pages neu einrichten (falls je nötig): `gh api repos/robbin82/synapse/pages -X POST -f "source[branch]=main" -f "source[path]=/"` (`gh` ist als `robbin82` eingeloggt).
-- **Zweites Hosting: Vercel** (seit 2026-12-28). Live-URL: **`https://synapse-wortspiel.vercel.app`**, Projekt `synapse-wortspiel` im Team `team-91aa`. Deploy von Hand mit `vercel deploy --prod`, **nicht** per `git push`: Bei jeder Änderung beide Wege ausführen. `.vercelignore` lässt nur `index.html`, `sw.js` und `vercel.json` durch; neue Laufzeitdateien dort freigeben. `vercel.json` setzt eine strenge CSP: Externe Quellen brauchen dort einen Eintrag.
-- **Historie:** Das frühere Vercel-Konto wurde 2026-07-12 gelöscht; dessen URLs (`synapse-delta-two`, `synapse-silk-three`) sind tot.
+- **Hosting: Vercel** (seit 2026-12-28). Live-URL: **`https://synapse-wortspiel.vercel.app`**, Projekt `synapse-wortspiel` im Team `team-91aa`. Deploy von Hand mit `vercel deploy --prod`; ein `git push` veröffentlicht nichts.
+- `.vercelignore` lässt nur `index.html`, `sw.js` und `vercel.json` durch; neue Laufzeitdateien dort freigeben. `vercel.json` setzt eine strenge CSP: Externe Quellen brauchen dort einen Eintrag.
+- Verifizieren: Prüfsumme der Live-URL gegen die lokale `index.html` vergleichen.
+- Das Repo `robbin82/synapse` ist **öffentlich**.
+- **Historie:** Von 2026-07-12 bis 2026-12-28 lief die App auf GitHub Pages (`robbin82.github.io/synapse`), auf Robbins Wunsch abgeschaltet. Das frühere Vercel-Konto wurde 2026-07-12 gelöscht; dessen URLs (`synapse-delta-two`, `synapse-silk-three`) sind tot.
 
 ## Architektur (index.html)
 
@@ -63,7 +62,7 @@ Alles spielt sich in einer Datei ab; die drei Bereiche sind `<style>`, `<body>`-
 
 - **Katalog**: `CATEGORIES` = `{c:"eine Stadt", s:{A:"Aachen",…}}`; ohne `s` ist es eine soziale Frage ohne Lösung. **Nicht von Hand editieren.** Falsche Lösung gefunden → Wort in `tools/gesperrt.json` eintragen und `--embed` laufen lassen. Geschlossene Listen (Monate, Bundesländer …) stehen in `tools/katalog.mjs`. `LETTERS` = Pool ohne J/Q/X/Y.
 
-- **`sw.js`** liefert die App sofort aus dem Cache und lädt die neue Fassung im Hintergrund: Nach einem Deploy sieht man sie **erst beim zweiten Öffnen**. Die Origin `robbin82.github.io` teilen sich mehrere Projekte, daher nur Caches mit Präfix `synapse-` anfassen.
+- **`sw.js`** liefert die App sofort aus dem Cache und lädt die neue Fassung im Hintergrund: Nach einem Deploy sieht man sie **erst beim zweiten Öffnen**. Nur Caches mit Präfix `synapse-` anfassen.
 
 ## Mobile-/iPhone-Spezifika (nicht aus Versehen kaputtmachen)
 
