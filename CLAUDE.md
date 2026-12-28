@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Was das ist
 
-**SYNAPSE** – ein Zwei-Spieler-Reflex-Wortspiel fürs Smartphone. Kategorie + zufälliger Buchstabe erscheinen; wer zuerst ein passendes Wort ruft, tippt sich auf seiner Bildschirmseite einen Punkt. Sieg bei 10/20/30 Punkten.
+**SYNAPSE** – ein Reflex-Wortspiel für 2–4 Spieler an einem Smartphone. Kategorie + zufälliger Buchstabe erscheinen; wer zuerst ein passendes Wort hat, tippt auf sein Feld. Sieg bei 10/20/30 Punkten.
 
-Die **ausgelieferte App ist eine statische, self-contained `index.html`** (HTML, CSS, JS, Katalog, Icons als data-URIs) — **kein Build, keine Runtime-Abhängigkeiten, kein Framework, offline-/unterwegs-spielbar.**
+Die **ausgelieferte App ist eine statische, self-contained `index.html`** (HTML, CSS, JS, Katalog, Icons als data-URIs) — **kein Build, keine Runtime-Abhängigkeiten, kein Framework.** Einzige weitere Laufzeitdatei ist `sw.js` (Offline-Start; ein Service Worker muss eine eigene Datei sein).
 
-Der **Fragenkatalog wird jedoch vorab per lokalem Qwen (Ollama) generiert** — siehe `tools/generate-catalog.mjs`. Qwen ist ein reines Dev-/Generierungs-Tool, **keine Laufzeit-Abhängigkeit**: die generierten Kategorien + Lösungswörter werden fest in `index.html` eingebettet. Die App selbst ruft nie ein LLM auf.
+Der **Fragenkatalog wird vorab per lokalem Sprachmodell (Ollama, fester Name `lokaleki`) erzeugt und geprüft** — reines Dev-Werkzeug, **keine Laufzeit-Abhängigkeit**. Die App selbst ruft nie ein LLM auf.
 
 ## Befehle
 
@@ -16,19 +16,21 @@ Der **Fragenkatalog wird jedoch vorab per lokalem Qwen (Ollama) generiert** — 
 # Lokal testen (kein Build nötig)
 python3 -m http.server 8000    # → http://localhost:8000
 
-# Fragenkatalog per lokalem Qwen neu generieren (Ollama muss laufen: qwen3.8:27b-mlx)
-node tools/generate-catalog.mjs            # bestehende Kategorien + Qwen-Lösungen + 30 neue je Sorte (`--gen`-Default)
-node tools/generate-catalog.mjs --gen 0    # nur Lösungen, keine neuen Kategorien
-node tools/generate-catalog.mjs --limit 3  # Schnelltest (nur 3 Klassiker)
-#   → schreibt tools/catalog.generated.js; danach den CATEGORIES-Block zwischen den
-#     /* CATALOG:START */ … /* CATALOG:END */-Markern in index.html damit ersetzen.
-#   Fortschritt wird in tools/.solutions-cache.json gecacht → Re-Run macht dort weiter.
+# Tests (Node, keine Pakete): Spielregeln und eingebetteter Katalog
+node --test tests/*.test.mjs
+SYNAPSE_HTML=pfad/alt.html node --test tests/spiel.test.mjs   # gegen eine andere Fassung, z. B. einen alten Stand
+
+# Fragenkatalog prüfen/erweitern (Ollama muss laufen, Modell `lokaleki`)
+node tools/generate-catalog.mjs --embed     # Klassiker prüfen, Lücken füllen, in index.html einbetten
+node tools/generate-catalog.mjs --gen 30    # zusätzlich je 30 neue Klassiker und soziale Fragen
+node tools/generate-catalog.mjs --limit 3   # Probelauf → tools/catalog.preview.js, Katalog bleibt unberührt
+#   Geprüftes liegt in tools/.verified-cache.json (Re-Run macht dort weiter, --fresh ignoriert ihn).
 
 # Deploy: git push auf main → GitHub Pages baut & deployt automatisch
 git push
 ```
 
-Es gibt **keine Tests und keinen Linter.** Verifikation läuft durch Öffnen von `index.html` im Browser (bevorzugt mobile Viewport / iPhone Safari) bzw. der Live-URL. Die Spiel-Logik lässt sich im Browser gut programmatisch testen — `state`, `CATEGORIES` und alle Funktionen (`startGame`, `newRound`, `addPoint`, `renderSolve` …) sind im globalen Scope erreichbar.
+Kein Linter. Layout zusätzlich im Browser prüfen (390×844 und 375×667, alle Sitzvarianten). Alle Funktionen und `state` sind im globalen Scope erreichbar.
 
 ### Deployment
 
@@ -42,17 +44,25 @@ Es gibt **keine Tests und keinen Linter.** Verifikation läuft durch Öffnen von
 
 Alles spielt sich in einer Datei ab; die drei Bereiche sind `<style>`, `<body>`-Markup und `<script>`.
 
-- **Screen-Modell**: Drei `<section class="screen">` (`#start`, `#game`, `#win`) plus ein `#overlay` (In-Game-Einstellungen). `show(name)` blendet per `.hidden`-Klasse genau einen Screen ein. Kein Routing.
+- **Screen-Modell**: Drei `<section class="screen">` (`#start`, `#game`, `#win`) plus `#overlay` (Menü). `show(name)` blendet genau einen Screen ein. Kein Routing.
 
-- **Zentraler `state`** (ein Objekt, im `<script>` direkt nach dem `CATEGORIES`/`LETTERS`-Block): `goal`, `timerOn`, `seconds`, `score1/2`, `round`, `phase`, `lastCat`, `awardedTo`, `curCat`, `curLetter`, `solved`. Es gibt **keinen reaktiven State** – jede Änderung wird per `sync*()`/`render*()`-Funktion manuell ins DOM geschrieben (`syncScores`, `syncTimerUI`, `syncSeg`, `renderSolve`). Drei Timer-Handles: `letterTimeout`, `autoTimeout` (Auto-Timer), `autoNextTimeout` (Auto-Weiter nach Punkt) — alle in `clearTimers()`.
+- **Drei Layouts** (`layout()`): `side` (2 Spieler nebeneinander), `facing` (2 gegenüber, obere Hälfte 180° gedreht), `table` (3–4 Spieler, je ein Feld aus `fieldMarkup()`, in 90°-Schritten drehbar). Jede Anzeige existiert daher mehrfach: `views("letter")` liefert `#letter`, `#letterMirror`, `#letter1…4`. **Nie nur ein Element beschreiben, immer über `views()`.** Schriftgrößen sind in allen Feldern bewusst identisch (gleiche Lesechance).
 
-- **Rundenzyklus** (`newRound`): Kategorie erscheint sofort, der Buchstabe erst nach **2 s** (`letterTimeout`) als Spannungsaufbau. Bei aktivem Auto-Timer startet danach `startCountdown()` (SVG-Ring, `autoTimeout`). Beim Verlassen jeder Runde **immer `clearTimers()`**.
+- **Zentraler `state`**, kein reaktiver State: Änderungen über `sync*()`/`render*()`/`setStage()` ins DOM schreiben. Alle Timer stehen in `clearTimers()`.
 
-- **Punktelogik (Kern-Invariante)**: `phase` durchläuft `idle → showing-cat → showing-letter → done`. `addPoint()` zählt nur, wenn `phase==="showing-letter"` **und** `awardedTo===null` – also **ein Punkt pro Frage**. `state.awardedTo` sperrt danach beide Säulen. Nach einem Punkt startet **automatisch** (falls kein Sieg) `autoNextTimeout` → nach 2 s die nächste Runde, ohne „Nächste Frage"-Klick. Der `−`-Button (`removePoint`) gibt den Punkt zur Korrektur frei **und bricht den Auto-Weiter-Timer ab**. `checkWin()` gibt `true/false` zurück (steuert, ob Auto-Weiter armiert wird).
+- **Einstellungen**: `SETTING_OPTIONS` ist die einzige Liste erlaubter Werte (erster = Vorgabe). Ändern nur über `changeSetting()` (speichert in `localStorage` und ruft `renderSettings()`, das Start-Screen und Menü abgleicht).
 
-- **Spielinhalt & Lösungs-Feature**: `CATEGORIES` ist ein **Objekt-Array** (kein String-Array mehr!), eingebettet zwischen `/* CATALOG:START */`…`/* CATALOG:END */`. Format: `{c:"eine Stadt", s:{A:"Aachen",…}}` — `s` = pro Buchstabe ein Lösungswort (nur „Klassiker"/objektiv lösbar); **fehlt `s`, ist es eine witzig/soziale Frage ohne Lösung**. `renderSolve()` zeigt den 💡-Lösungs-Button nur, wenn `state.curCat.s[state.curLetter]` existiert und die Runde offen ist (`awardedTo===null`); Klick auf `#solveBtn` setzt `state.solved` und blendet das Wort ein. `LETTERS` = Pool ohne J/Q/X/Y. **Den Katalog nicht von Hand editieren** — über `tools/generate-catalog.mjs` regenerieren (siehe Befehle).
+- **Rundenzyklus**: `newRound()` → Kategorie (`drawCategory`, ohne Wiederholung, gemerkt unter `synapse.seen`) → nach 2 s bzw. 3 s (`table`) `revealLetter()`. Klassiker ziehen nur Buchstaben mit Lösung (`lettersFor`).
 
-- **Einstellungen doppelt**: Segment-Buttons/Toggles existieren auf dem Start-Screen **und** im Overlay (IDs `…Live`). `bindSegment()` verdrahtet beide auf denselben `state`; Änderungen im Overlay müssen über `syncTimerUI`/`.goalNum` zurückgespiegelt werden.
+- **Punktelogik**: `phase` = `idle → showing-cat → showing-letter → done`. Ein Punkt pro Frage (`isOpen()`, `awardedTo`). Zu zweit punktet das Antippen sofort (`addPoint`). Im `table`-Layout: `buzz()` → `speaking` (3 s) → `voting` (`castVote`, `voteResult`; Gleichstand und fehlende Stimmen gelten als ✓) → Punkt oder `rejected` (−1, `out`, 1 s Pause gegen versehentliches Drücken) → `showing-letter`.
+
+- **Menü hält alles an**: Öffnen ruft `clearTimers()`, Schließen `resumeRound()`. **Neue Phasen mit Timer dort eintragen.**
+
+- **Tippen** läuft über `pointerdown`, nicht `click`: Es zählt, wer zuerst tippt, nicht wer zuerst loslässt.
+
+- **Katalog**: `CATEGORIES` = `{c:"eine Stadt", s:{A:"Aachen",…}}`; ohne `s` ist es eine soziale Frage ohne Lösung. **Nicht von Hand editieren.** Falsche Lösung gefunden → Wort in `tools/gesperrt.json` eintragen und `--embed` laufen lassen. Geschlossene Listen (Monate, Bundesländer …) stehen in `tools/katalog.mjs`. `LETTERS` = Pool ohne J/Q/X/Y.
+
+- **`sw.js`** liefert die App sofort aus dem Cache und lädt die neue Fassung im Hintergrund: Nach einem Deploy sieht man sie **erst beim zweiten Öffnen**. Die Origin `robbin82.github.io` teilen sich mehrere Projekte, daher nur Caches mit Präfix `synapse-` anfassen.
 
 ## Mobile-/iPhone-Spezifika (nicht aus Versehen kaputtmachen)
 
@@ -60,9 +70,8 @@ Die App ist auf iPhone-Vollbild optimiert; diese Dinge sind bewusst so und beim 
 - `viewport-fit=cover` + `env(safe-area-inset-*)`-CSS-Variablen (`--st/--sb/--sl/--sr`) für Notch/Home-Indicator
 - `100dvh`, `position:fixed`, `overscroll-behavior:none` gegen Scroll-Bounce/Zoom
 - `apple-mobile-web-app-*` Meta-Tags für „Zum Home-Bildschirm hinzufügen" als Vollbild-App
-- `navigator.vibrate` (haptisches Feedback) und `navigator.wakeLock` (`keepAwake`) – beide defensiv in try/catch, da nicht überall verfügbar
+- `navigator.vibrate`, `navigator.wakeLock` (`keepAwake`) und WebAudio (`playCue`) – nicht überall verfügbar, daher vor Gebrauch prüfen
 
 ## Hinweise
 
-- Interner Alt-Titel im Code-Kommentar ist „Nenn was!"; das ausgelieferte Produkt heißt überall **SYNAPSE**.
 - UI-Text und Kommentare sind durchgehend **deutsch** – dabei bleiben.

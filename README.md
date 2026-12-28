@@ -1,19 +1,23 @@
 # SYNAPSE ⚡
 
-Ein schnelles Zwei-Spieler-Reflex-Wortspiel fürs Smartphone. Eine Kategorie („eine Stadt") plus ein zufälliger Buchstabe erscheinen – wer zuerst ein passendes Wort ruft, tippt sich auf seiner Bildschirmseite einen Punkt. Sieg bei 20 Punkten (10/20/30 einstellbar).
+Ein schnelles Reflex-Wortspiel für 2–4 Spieler an einem Smartphone. Eine Kategorie („eine Stadt“) und ein zufälliger Buchstabe erscheinen – wer zuerst ein passendes Wort hat, tippt auf sein Feld. Sieg bei 20 Punkten (10/20/30 einstellbar).
 
-Eigenständiges Projekt. Reine statische Single-File-App – kein Build, keine Abhängigkeiten, alles in einer `index.html`.
+Eigenständiges Projekt. Reine statische App – kein Build, keine Abhängigkeiten, alles in einer `index.html`; `sw.js` sorgt nur für den Offline-Start.
 
 ## Features
-- Zwei tippbare Punkte-Säulen links/rechts (für zwei Daumen an einem Handy)
-- **Ein Punkt pro Frage** – nach der Vergabe ist die Runde gesperrt (Minus-Button gibt sie zur Korrektur wieder frei)
-- **Auto-Weiter:** 2 Sekunden nach einem Punkt kommt automatisch die nächste Kategorie – ohne Klick
-- **Lösung auf Knopfdruck (💡):** kennt keiner ein Wort, zeigt ein Beispiel für Kategorie + Buchstaben (nur bei objektiv lösbaren „Klassiker"-Fragen)
-- Großer Katalog aus **über 480 Kategorien**, per lokalem Qwen-Modell (Ollama) generiert: Klassiker (Stadt, Land, Tier …) **und** witzig-soziale Fragen
-- Zufälliger Buchstabe, der erst **2 Sekunden** nach der Kategorie erscheint (Spannungsaufbau)
-- Wahlweise **Auto-Timer** (8/10/15 s mit Countdown-Ring) oder manueller „Nächste Frage"-Button
-- Haptisches Feedback (Vibration), Bildschirm bleibt wach
-- Perfekt für iPhone: Safe-Area/Notch, `100dvh`, kein Zoom/Bounce, „Zum Home-Bildschirm hinzufügen" als Vollbild-App
+- **2 Spieler:** nebeneinander (Säulen links/rechts) oder **gegenüber** (Handy liegt flach, obere Hälfte gedreht). Antippen = Punkt
+- **3–4 Spieler:** Handy in die Mitte, jeder hat ein eigenes Feld und dreht es vor der ersten Frage zu sich. Antippen hält das Spiel an: 3 s zum Aussprechen, dann stimmen die anderen mit ✓/✗ ab. Angenommen +1, abgelehnt −1 (nie unter 0) und raus für diese Frage
+- **Auto-Weiter:** 2 Sekunden nach einem Punkt kommt die nächste Kategorie
+- **Keine Wiederholung,** bis alle Kategorien dran waren
+- **Lösung auf Knopfdruck (💡)** bei objektiv lösbaren „Klassikern“; diese ziehen nur Buchstaben, zu denen es eine geprüfte Lösung gibt
+- **465 Kategorien** (324 Klassiker, 141 witzig-soziale Fragen), Lösungen vom lokalen Sprachmodell vorgeschlagen, zweifach geprüft und von Hand durchgesehen
+- Wahlweise **Auto-Timer** (8/10/15 s), Startsignal per Ton (abschaltbar), Vibration, Bildschirm bleibt wach
+- Einstellungen bleiben auf dem Gerät gespeichert, nichts wird übertragen
+
+## Tests
+```bash
+node --test tests/*.test.mjs
+```
 
 ## Lokal testen
 ```bash
