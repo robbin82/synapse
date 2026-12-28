@@ -7,3 +7,4 @@ tools/.solutions-cache.json
 tools/catalog.generated.js
 tools/.verified-cache.json
 tools/catalog.preview.js
+.env*

@@ -38,7 +38,8 @@ Kein Linter. Layout zusätzlich im Browser prüfen (390×844 und 375×667, alle 
 - Das Repo `robbin82/synapse` ist **öffentlich** (Pages ist für private Repos nur mit GitHub Pro; ein Wortspiel ohne Secrets darf öffentlich sein).
 - Verifizieren: Body der Live-URL auf einen bekannten `CATEGORIES`-Marker greppen (Cache-Buster-Query anhängen, GitHub-CDN cacht kurz). Nach einem Push ~30–60 s Build-Zeit einplanen, bevor die neue Version erscheint.
 - Pages neu einrichten (falls je nötig): `gh api repos/robbin82/synapse/pages -X POST -f "source[branch]=main" -f "source[path]=/"` (`gh` ist als `robbin82` eingeloggt).
-- **Historie:** Früher lief das Hosting über Vercel; das Vercel-Konto wurde 2026-07-12 gelöscht (nach anhaltenden „Blocked"-Deploys wegen Konto-/Team-Chaos). Es gibt **kein Vercel mehr** — keine `.vercel/`, kein `vercel`-CLI, keine `*.vercel.app`-URLs.
+- **Zweites Hosting: Vercel** (seit 2026-12-28). Live-URL: **`https://synapse-wortspiel.vercel.app`**, Projekt `synapse-wortspiel` im Team `team-91aa`. Deploy von Hand mit `vercel deploy --prod`, **nicht** per `git push`: Bei jeder Änderung beide Wege ausführen. `.vercelignore` lässt nur `index.html`, `sw.js` und `vercel.json` durch; neue Laufzeitdateien dort freigeben. `vercel.json` setzt eine strenge CSP: Externe Quellen brauchen dort einen Eintrag.
+- **Historie:** Das frühere Vercel-Konto wurde 2026-07-12 gelöscht; dessen URLs (`synapse-delta-two`, `synapse-silk-three`) sind tot.
 
 ## Architektur (index.html)
 
