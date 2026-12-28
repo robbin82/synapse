@@ -104,6 +104,11 @@
     padding:9px 13px;border-radius:9px;cursor:pointer;transition:.2s var(--ease);min-width:46px;}
   .seg button.on{background:linear-gradient(135deg,var(--gold),#ffb01f);color:#231800;box-shadow:0 3px 12px var(--gold-glow);}
 
+  .stepper{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.28);border:1px solid var(--stroke);border-radius:12px;padding:3px;flex-shrink:0;}
+  .stepper button{width:44px;height:36px;border:none;border-radius:9px;background:var(--surface-2);color:var(--text);font-size:20px;font-weight:700;cursor:pointer;}
+  .stepper button:disabled{opacity:.3;}
+  .stepper output{min-width:44px;text-align:center;font-size:18px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;}
+
   .switch{position:relative;width:52px;height:31px;flex-shrink:0;}
   .switch input{opacity:0;width:0;height:0;}
   .slider{position:absolute;inset:0;background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:30px;transition:.25s var(--ease);cursor:pointer;}
@@ -121,7 +126,8 @@
   .btn-primary:active{transform:scale(.965);}
 
   /* ==================== GAME ==================== */
-  #game{flex-direction:row;}
+  /* none: tippen zwei Spieler gleichzeitig, darf der Browser das nicht als Zoom-Geste deuten */
+  #game{flex-direction:row;touch-action:none;}
   .pillar{
     flex:0 0 21.5%;min-width:72px;position:relative;display:flex;flex-direction:column;
     align-items:center;justify-content:center;cursor:pointer;overflow:hidden;
@@ -315,6 +321,7 @@
   .field-head{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--c);font-weight:800;}
   .field-head .field-name{font-size:12px;letter-spacing:1px;text-transform:uppercase;}
   .field-head .p-score{font-size:28px;letter-spacing:-1px;color:var(--c);text-shadow:none;}
+  .field-goal{font-size:12px;color:var(--muted-2);font-weight:700;margin-left:-4px;white-space:nowrap;}
   .field .p-minus{position:static;width:30px;height:30px;font-size:18px;}
   /* Lesbarkeit: für alle Felder exakt dieselben Größen, egal wie gedreht */
   .field .category{font-size:clamp(14px,4vw,18px);line-height:1.2;min-height:0;padding:0;}
@@ -396,11 +403,11 @@
         <div class="set-label">Punkte zum Sieg</div>
         <div class="set-sub">Wer zuerst so viele hat, gewinnt</div>
       </div>
-      <div class="seg" id="goalSeg">
-        <button data-goal="10">10</button>
-        <button data-goal="20" class="on">20</button>
-        <button data-goal="30">30</button>
-      </div>
+      <div class="stepper">
+          <button id="goalDown" aria-label="Weniger Punkte">−</button>
+          <output class="goalNum">20</output>
+          <button id="goalUp" aria-label="Mehr Punkte">+</button>
+        </div>
     </div>
     <div class="set-row">
       <div>
@@ -529,11 +536,11 @@
     </div>
     <div class="set-row">
       <div class="set-label">Punkte zum Sieg</div>
-      <div class="seg" id="goalSegLive">
-        <button data-goal="10">10</button>
-        <button data-goal="20" class="on">20</button>
-        <button data-goal="30">30</button>
-      </div>
+      <div class="stepper">
+          <button id="goalDownLive" aria-label="Weniger Punkte">−</button>
+          <output class="goalNum">20</output>
+          <button id="goalUpLive" aria-label="Mehr Punkte">+</button>
+        </div>
     </div>
     <div class="set-row">
       <div class="set-label">Auto-Timer</div>
@@ -1063,7 +1070,9 @@ function drawCategory(categories, seen, last){
 
 /* ---------- Speicher (nur auf diesem Gerät) ---------- */
 const SETTINGS_KEY="synapse.settings", SEEN_KEY="synapse.seen";
-const SETTING_OPTIONS = { goal:[20,10,30], timerOn:[false,true], seconds:[10,8,15], seating:["side","facing"], sound:[true,false], players:[2,3,4],
+const GOAL_MIN=5, GOAL_MAX=50, GOAL_STEP=5;
+const GOALS = Array.from({length:(GOAL_MAX-GOAL_MIN)/GOAL_STEP+1}, (_,i)=>GOAL_MIN+i*GOAL_STEP);
+const SETTING_OPTIONS = { goal:[20,...GOALS], timerOn:[false,true], seconds:[10,8,15], seating:["side","facing"], sound:[true,false], players:[2,3,4],
   turn1:[180,270,0,90], turn2:[180,270,0,90], turn3:[0,90,180,270], turn4:[0,90,180,270] }; // erster Wert = Vorgabe
 function readStored(key){
   try{ return JSON.parse(localStorage.getItem(key)); }
@@ -1091,7 +1100,7 @@ const layout = () => state.players>2 ? "table" : state.seating;
 function fieldMarkup(p){
   return `<div class="field p${p}" id="field${p}"><div class="field-face" id="face${p}">
     <div class="field-head"><button class="p-minus" data-player="${p}" aria-label="Punkt zurücknehmen">−</button>
-      <span class="field-name">${COLOR_NAMES[p-1]}</span><span class="p-score" id="fieldScore${p}">0</span></div>
+      <span class="field-name">${COLOR_NAMES[p-1]}</span><span class="p-score" id="fieldScore${p}">0</span><span class="field-goal">/ <span class="goalNum"></span></span></div>
     <div class="category" id="category${p}"></div>
     <button class="turn-btn" id="turnBtn${p}">↻ Zu mir drehen</button>
     <div class="letter-wrap"><div class="letter-disc"></div>
@@ -1121,7 +1130,6 @@ const playerName = p => (layout()==="side" ? ["Links","Rechts"] : COLOR_NAMES)[p
 const SEGMENTS = [
   { key:"players", attr:"players", ids:["playersSeg"], parse:Number },
   { key:"seating", attr:"seat", ids:["seatSeg","seatSegLive"], parse:String },
-  { key:"goal",    attr:"goal", ids:["goalSeg","goalSegLive"], parse:Number },
   { key:"seconds", attr:"sec",  ids:["secSeg","secSegLive"],   parse:Number },
 ];
 const segButtons = id => $(id).querySelectorAll("button");
@@ -1131,6 +1139,8 @@ function renderSettings(){
     segButtons(id).forEach(b=>b.classList.toggle("on", parse(b.dataset[attr])===state[key]))));
   ["timerToggle","timerToggleLive"].forEach(id=>{ $(id).checked=state.timerOn; });
   ["secondsRow","secondsRowLive"].forEach(id=>$(id).classList.toggle("dim", !state.timerOn));
+  ["goalDown","goalDownLive"].forEach(id=>{ $(id).disabled = state.goal<=GOAL_MIN; });
+  ["goalUp","goalUpLive"].forEach(id=>{ $(id).disabled = state.goal>=GOAL_MAX; });
   $("soundToggleLive").checked=state.sound;
   $("timerMini").textContent = state.timerOn ? "⏱ Auto-Timer: An" : "⏱ Auto-Timer: Aus";
   $("timerMini").classList.toggle("on", state.timerOn);
@@ -1153,6 +1163,9 @@ function changeSetting(key, value){
 }
 SEGMENTS.forEach(({key,attr,ids,parse})=>ids.forEach(id=>segButtons(id).forEach(btn=>
   btn.addEventListener("click", ()=>{ changeSetting(key, parse(btn.dataset[attr])); vibrate(8); }))));
+function changeGoal(step){ changeSetting("goal", Math.min(GOAL_MAX, Math.max(GOAL_MIN, state.goal+step))); vibrate(8); }
+["goalDown","goalDownLive"].forEach(id=>$(id).addEventListener("click", ()=>changeGoal(-GOAL_STEP)));
+["goalUp","goalUpLive"].forEach(id=>$(id).addEventListener("click", ()=>changeGoal(GOAL_STEP)));
 ALL_PLAYERS.forEach(p=>$("turnBtn"+p).addEventListener("click", ()=>changeSetting("turn"+p, (state["turn"+p]+90)%360)));
 ["timerToggle","timerToggleLive"].forEach(id=>$(id).addEventListener("change", e=>changeSetting("timerOn", e.target.checked)));
 $("soundToggleLive").addEventListener("change", e=>{ changeSetting("sound", e.target.checked); unlockAudio(); playSound("letter"); });
@@ -1167,6 +1180,8 @@ function unlockAudio(){
   audio = audio || new AudioCtor();
   if(audio.state!=="running") audio.resume().catch(e=>console.warn("Ton nicht verfügbar:", e));
 }
+/* Nach Sperre oder Anruf hält das iPhone den Ton an: jedes Tippen weckt ihn wieder. */
+document.addEventListener("click", unlockAudio);
 /* Alle Klänge werden im Gerät erzeugt. Ein Ton: { at, length (s), from, to (Hz), type, volume, hold (Anteil der Länge mit voller Lautstärke), wobble } */
 const SOUNDS = {
   letter:  [{ at:0, length:.22, from:660, to:990, type:"triangle", volume:.35 }],
@@ -1217,8 +1232,9 @@ function setNextButton(label){
   $("nextBtn").textContent = label===null ? "…" : "▶ "+label;
 }
 
-/* Säulen-Zustand: idle | waiting (Kategorie läuft) | open (Buchstabe da, Punkt frei) | scored */
+/* Säulen- und Feld-Zustand: idle | waiting (Kategorie läuft) | open (Buchstabe da, Punkt frei) | scored | rejected */
 const STAGE_HINTS = { idle:"tippen = +1", waiting:"…", open:"tippen = +1", scored:"", rejected:"gleich geht's weiter" };
+const stageHint = mode => mode==="open" && layout()==="table" ? "Ich hab's!" : STAGE_HINTS[mode];
 function setStage(mode, winner){
   $("game").classList.toggle("arranging", mode==="idle");
   ALL_PLAYERS.forEach(p=>tapAreas(p).forEach(area=>{
@@ -1227,7 +1243,7 @@ function setStage(mode, winner){
     area.classList.toggle("locked", !canTap);
     area.classList.toggle("dim", !canTap && !won);
     area.classList.toggle("scored", won);
-    area.querySelector(".p-hint").textContent = won ? "✓ Punkt" : (mode==="open" && !canTap ? "raus bei dieser Frage" : STAGE_HINTS[mode]);
+    area.querySelector(".p-hint").textContent = won ? "✓ Punkt" : (mode==="open" && !canTap ? "raus bei dieser Frage" : stageHint(mode));
   }));
   renderBuzz();
 }
@@ -1353,7 +1369,7 @@ function settleVote(accepted){
   clearTimeout(buzzTimeout); buzzTimeout=null;
   const p=state.buzzer;
   if(accepted){ state.phase="showing-letter"; setNextButton("Nächste Frage"); awardPoint(p); return; }
-  state["score"+p]=Math.max(0, state["score"+p]-1);
+  if(state["score"+p]>0) state["score"+p]--;
   state.out.push(p);
   playSound("zonk");
   syncScores();
@@ -1362,7 +1378,7 @@ function settleVote(accepted){
 function showRejected(){
   state.phase="rejected";
   setStage("rejected"); renderSolve();
-  $("fieldHint"+state.buzzer).textContent="✗ gilt nicht: −1";
+  $("fieldHint"+state.buzzer).textContent="✗ gilt nicht";
   buzzTimeout=setTimeout(continueAfterRejection, REJECTED_MS);
 }
 function continueAfterRejection(){

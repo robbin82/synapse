@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Was das ist
 
-**SYNAPSE** – ein Reflex-Wortspiel für 2–4 Spieler an einem Smartphone. Kategorie + zufälliger Buchstabe erscheinen; wer zuerst ein passendes Wort hat, tippt auf sein Feld. Sieg bei 10/20/30 Punkten.
+**SYNAPSE** – ein Reflex-Wortspiel für 2–4 Spieler an einem Smartphone. Kategorie + zufälliger Buchstabe erscheinen; wer zuerst ein passendes Wort hat, tippt auf sein Feld. Sieg bei 5 bis 50 Punkten (Vorgabe 20).
 
 Die **ausgelieferte App ist eine statische, self-contained `index.html`** (HTML, CSS, JS, Katalog, Icons als data-URIs) — **kein Build, keine Runtime-Abhängigkeiten, kein Framework.** Einzige weitere Laufzeitdatei ist `sw.js` (Offline-Start; ein Service Worker muss eine eigene Datei sein).
 

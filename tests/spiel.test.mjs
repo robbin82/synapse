@@ -251,9 +251,57 @@ test('gegenüber: beide Hälften zeigen dasselbe, Sieger heißt Blau oder Pink',
   assert.match(app.el('winTitle').textContent, /^Pink gewinnt/);
 });
 
+test('Punkteziel: 5 bis 50 in Fünferschritten, wird gemerkt, bleibt in den Grenzen', () => {
+  const app = startApp();
+  app.el('goalUp').fire('click');
+  assert.equal(JSON.parse(app.storage['synapse.settings']).goal, 25);
+  for (let i = 0; i < 20; i++) app.el('goalUpLive').fire('click');
+  assert.deepEqual([app.state.goal, app.el('goalUp').disabled], [50, true]);
+  for (let i = 0; i < 20; i++) app.el('goalDown').fire('click');
+  assert.deepEqual([app.state.goal, app.el('goalDownLive').disabled], [5, true]);
+});
+
 test('defekte oder fremde gespeicherte Werte fallen auf die Vorgaben zurück', () => {
   for (const raw of ['kaputt{', 'null', '{"goal":-5,"seconds":"x","seating":"kopfstand","timerOn":"ja"}']) {
     const { state } = startApp({ stored: { 'synapse.settings': raw } });
     assert.deepEqual([state.goal, state.seconds, state.seating, state.timerOn], [20, 10, 'side', false]);
   }
 });
+
+/* ---------- Zufallstest: wildes Tippen darf das Spiel nie hängen lassen ---------- */
+function seededRandom(seed) {
+  return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+}
+
+for (const settings of [{ players: 2 }, { players: 2, seating: 'facing', timerOn: true }, { players: 3 }, { players: 4, timerOn: true, seconds: 8 }]) {
+  test(`Zufallstest ${JSON.stringify(settings)}`, () => {
+    const app = startApp({ stored: { 'synapse.settings': JSON.stringify(settings) } });
+    const random = seededRandom(42);
+    const pick = list => list[Math.floor(random() * list.length)];
+    const click = id => () => app.el(id).fire('click', { target: app.el(id) });
+    const players = [1, 2, 3, 4].slice(0, settings.players);
+    const area = settings.players > 2 ? 'field' : 'pillar';
+    const actions = [
+      ...players.map(p => () => app.el(`${area}${p}`).fire('pointerdown', { target: app.el('x') })),
+      ...players.flatMap(p => [click(`voteYes${p}`), click(`voteNo${p}`), () => app.removePoint(p)]),
+      click('nextBtn'), click('solveBtn'), click('timerMini'),
+      () => { click('openSettings')(); app.advance(random() * 9000); click('closeSettings')(); },
+      ...[50, 400, 1000, 2500, 4000].map(ms => () => app.advance(ms)),
+    ];
+    const rare = [click('homeBtn'), click('rematchBtn')];
+    app.startGame();
+    for (let step = 0; step < 20000; step++) {
+      (random() < 0.002 ? pick(rare) : pick(actions))();
+      if (['idle', 'done'].includes(app.state.phase)) { app.advance(1000); app.startGame(); app.newRound(); }
+      const scores = players.map(p => app.state[`score${p}`]);
+      assert.ok(scores.every(s => Number.isInteger(s) && s >= 0 && s <= app.state.goal), `Schritt ${step}: ${scores}`);
+      assert.ok(app.state.out.length <= settings.players);
+      if (step % 50 === 0) {
+        app.advance(12000); // ohne Zutun muss jede Zwischenphase enden
+        assert.ok(['showing-letter', 'showing-cat', 'done'].includes(app.state.phase), `hängt in ${app.state.phase}`);
+        if (app.state.phase === 'showing-letter') assert.equal(app.state.awardedTo, null, 'Auto-Weiter fehlt');
+      }
+    }
+    assert.ok(app.state.round > 0);
+  });
+}

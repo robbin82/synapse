@@ -1,6 +1,6 @@
 # SYNAPSE ⚡
 
-Ein schnelles Reflex-Wortspiel für 2–4 Spieler an einem Smartphone. Eine Kategorie („eine Stadt“) und ein zufälliger Buchstabe erscheinen – wer zuerst ein passendes Wort hat, tippt auf sein Feld. Sieg bei 20 Punkten (10/20/30 einstellbar).
+Ein schnelles Reflex-Wortspiel für 2–4 Spieler an einem Smartphone. Eine Kategorie („eine Stadt“) und ein zufälliger Buchstabe erscheinen – wer zuerst ein passendes Wort hat, tippt auf sein Feld. Sieg bei 20 Punkten (5 bis 50 einstellbar).
 
 Eigenständiges Projekt. Reine statische App – kein Build, keine Abhängigkeiten, alles in einer `index.html`; `sw.js` sorgt nur für den Offline-Start.
 
