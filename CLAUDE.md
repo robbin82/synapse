@@ -30,7 +30,7 @@ node tools/generate-catalog.mjs --limit 3   # Probelauf → tools/catalog.previe
 vercel deploy --prod
 ```
 
-Kein Linter. Layout zusätzlich im Browser prüfen (390×844 und 375×667, alle Sitzvarianten). Alle Funktionen und `state` sind im globalen Scope erreichbar.
+Kein Linter. Layout zusätzlich im Browser prüfen (390×844 und 375×667, alle Sitzvarianten) und in Safari im iPhone-Simulator (dort gab es Zeichenfehler, die Chrome nicht zeigt). Alle Funktionen und `state` sind im globalen Scope erreichbar.
 
 ### Deployment
 
